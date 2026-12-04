@@ -66,7 +66,32 @@ def main(args=None):
     rclpy.init(args=args)
     node = Command_Node()
 
-    response = node.send_request("pull", 3, 3)
+    # response = node.send_request("goto", 3, 3)
+    # response = node.send_request("push", 3, 3)
+    # response = node.send_request("home", 3, 3)
+
+    response = node.send_request("goto", 3, 3).done
+
+    while rclpy.ok() and response is not True:
+        rclpy.spin_once(node, timeout_sec=0.1)
+
+    print("goto done")
+
+    response = False
+    response = node.send_request("push", 3, 3).done
+
+    while rclpy.ok() and response is not True:
+        rclpy.spin_once(node, timeout_sec=0.1)
+
+    print("push done")
+
+    response = False
+    response = node.send_request("home", 3, 3).done
+
+    while rclpy.ok() and response is not True:
+        rclpy.spin_once(node, timeout_sec=0.1)
+
+    print("back home")
 
     node.destroy_node()
     rclpy.shutdown()

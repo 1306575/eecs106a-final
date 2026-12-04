@@ -92,7 +92,11 @@ class IKPlanner(Node):
     # -----------------------------------------------------------
     # Plan motion given a desired joint configuration
     # -----------------------------------------------------------
-    def plan_to_joints(self, target_joint_state):
+    def plan_to_joints(self, job):
+        target_joint_state = job[0]
+        vel_scale = job[1]
+        acc_scale = job[2]
+        
         req = GetMotionPlan.Request()
         req.motion_plan_request.group_name = 'ur_manipulator'
         req.motion_plan_request.allowed_planning_time = 5.0
@@ -109,6 +113,12 @@ class IKPlanner(Node):
                     weight=1.0
                 )
             )
+
+        if vel_scale != 1.0:
+            req.motion_plan_request.max_velocity_scaling_factor = vel_scale
+
+        if acc_scale != 1.0:
+            req.motion_plan_request.max_acceleration_scaling_factor = acc_scale
 
         req.motion_plan_request.goal_constraints.append(goal_constraints)
         future = self.plan_client.call_async(req)

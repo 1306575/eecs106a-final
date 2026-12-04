@@ -42,10 +42,6 @@ class Metaclass_Command_Request(type):
             cls._TYPE_SUPPORT = module.type_support_msg__srv__command__request
             cls._DESTROY_ROS_MESSAGE = module.destroy_ros_message_msg__srv__command__request
 
-            from geometry_msgs.msg import TransformStamped
-            if TransformStamped.__class__._TYPE_SUPPORT is None:
-                TransformStamped.__class__.__import_type_support__()
-
     @classmethod
     def __prepare__(cls, name, bases, **kwargs):
         # list constant names here so that they appear in the help text of
@@ -60,21 +56,18 @@ class Command_Request(metaclass=Metaclass_Command_Request):
 
     __slots__ = [
         '_command',
-        '_tower_pose',
         '_block_level',
         '_block_index',
     ]
 
     _fields_and_field_types = {
         'command': 'string',
-        'tower_pose': 'geometry_msgs/TransformStamped',
         'block_level': 'int32',
         'block_index': 'int32',
     }
 
     SLOT_TYPES = (
         rosidl_parser.definition.UnboundedString(),  # noqa: E501
-        rosidl_parser.definition.NamespacedType(['geometry_msgs', 'msg'], 'TransformStamped'),  # noqa: E501
         rosidl_parser.definition.BasicType('int32'),  # noqa: E501
         rosidl_parser.definition.BasicType('int32'),  # noqa: E501
     )
@@ -84,8 +77,6 @@ class Command_Request(metaclass=Metaclass_Command_Request):
             'Invalid arguments passed to constructor: %s' % \
             ', '.join(sorted(k for k in kwargs.keys() if '_' + k not in self.__slots__))
         self.command = kwargs.get('command', str())
-        from geometry_msgs.msg import TransformStamped
-        self.tower_pose = kwargs.get('tower_pose', TransformStamped())
         self.block_level = kwargs.get('block_level', int())
         self.block_index = kwargs.get('block_index', int())
 
@@ -120,8 +111,6 @@ class Command_Request(metaclass=Metaclass_Command_Request):
             return False
         if self.command != other.command:
             return False
-        if self.tower_pose != other.tower_pose:
-            return False
         if self.block_level != other.block_level:
             return False
         if self.block_index != other.block_index:
@@ -145,20 +134,6 @@ class Command_Request(metaclass=Metaclass_Command_Request):
                 isinstance(value, str), \
                 "The 'command' field must be of type 'str'"
         self._command = value
-
-    @builtins.property
-    def tower_pose(self):
-        """Message field 'tower_pose'."""
-        return self._tower_pose
-
-    @tower_pose.setter
-    def tower_pose(self, value):
-        if __debug__:
-            from geometry_msgs.msg import TransformStamped
-            assert \
-                isinstance(value, TransformStamped), \
-                "The 'tower_pose' field must be a sub message of type 'TransformStamped'"
-        self._tower_pose = value
 
     @builtins.property
     def block_level(self):

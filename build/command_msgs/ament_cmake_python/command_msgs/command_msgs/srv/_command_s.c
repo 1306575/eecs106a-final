@@ -19,10 +19,6 @@
 #include "rosidl_runtime_c/string.h"
 #include "rosidl_runtime_c/string_functions.h"
 
-ROSIDL_GENERATOR_C_IMPORT
-bool geometry_msgs__msg__transform_stamped__convert_from_py(PyObject * _pymsg, void * _ros_message);
-ROSIDL_GENERATOR_C_IMPORT
-PyObject * geometry_msgs__msg__transform_stamped__convert_to_py(void * raw_ros_message);
 
 ROSIDL_GENERATOR_C_EXPORT
 bool command_msgs__srv__command__request__convert_from_py(PyObject * _pymsg, void * _ros_message)
@@ -70,17 +66,6 @@ bool command_msgs__srv__command__request__convert_from_py(PyObject * _pymsg, voi
     }
     rosidl_runtime_c__String__assign(&ros_message->command, PyBytes_AS_STRING(encoded_field));
     Py_DECREF(encoded_field);
-    Py_DECREF(field);
-  }
-  {  // tower_pose
-    PyObject * field = PyObject_GetAttrString(_pymsg, "tower_pose");
-    if (!field) {
-      return false;
-    }
-    if (!geometry_msgs__msg__transform_stamped__convert_from_py(field, &ros_message->tower_pose)) {
-      Py_DECREF(field);
-      return false;
-    }
     Py_DECREF(field);
   }
   {  // block_level
@@ -134,20 +119,6 @@ PyObject * command_msgs__srv__command__request__convert_to_py(void * raw_ros_mes
     }
     {
       int rc = PyObject_SetAttrString(_pymessage, "command", field);
-      Py_DECREF(field);
-      if (rc) {
-        return NULL;
-      }
-    }
-  }
-  {  // tower_pose
-    PyObject * field = NULL;
-    field = geometry_msgs__msg__transform_stamped__convert_to_py(&ros_message->tower_pose);
-    if (!field) {
-      return NULL;
-    }
-    {
-      int rc = PyObject_SetAttrString(_pymessage, "tower_pose", field);
       Py_DECREF(field);
       if (rc) {
         return NULL;

@@ -247,16 +247,8 @@ CMakeFiles/command_msgs__rosidl_typesupport_introspection_c__pyext.dir/rosidl_ge
   rosidl_generator_c/command_msgs/srv/detail/command__struct.h \
   /opt/ros/humble/include/rosidl_runtime_c/rosidl_runtime_c/string.h \
   /opt/ros/humble/include/rosidl_runtime_c/rosidl_runtime_c/primitives_sequence.h \
-  /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/transform_stamped__struct.h \
-  /opt/ros/humble/include/std_msgs/std_msgs/msg/detail/header__struct.h \
-  /opt/ros/humble/include/builtin_interfaces/builtin_interfaces/msg/detail/time__struct.h \
-  /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/transform__struct.h \
-  /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/vector3__struct.h \
-  /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/quaternion__struct.h \
   rosidl_generator_c/command_msgs/srv/detail/command__functions.h
 
-
-/opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/vector3__struct.h:
 
 /opt/ros/humble/include/rosidl_runtime_c/rosidl_runtime_c/string.h:
 
@@ -273,8 +265,6 @@ rosidl_generator_c/command_msgs/srv/detail/command__type_support.h:
 /usr/include/python3.10/eval.h:
 
 /usr/include/python3.10/cpython/import.h:
-
-/opt/ros/humble/include/std_msgs/std_msgs/msg/detail/header__struct.h:
 
 /usr/include/python3.10/import.h:
 
@@ -309,8 +299,6 @@ rosidl_generator_c/command_msgs/srv/detail/command__type_support.h:
 /usr/include/python3.10/cpython/ceval.h:
 
 /usr/include/python3.10/genericaliasobject.h:
-
-/opt/ros/humble/include/builtin_interfaces/builtin_interfaces/msg/detail/time__struct.h:
 
 /usr/include/python3.10/descrobject.h:
 
@@ -349,8 +337,6 @@ rosidl_generator_c/command_msgs/srv/detail/command__type_support.h:
 /usr/lib/gcc/x86_64-linux-gnu/11/include/stdbool.h:
 
 /usr/include/python3.10/cpython/tupleobject.h:
-
-/opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/transform__struct.h:
 
 /usr/include/python3.10/enumobject.h:
 
@@ -620,8 +606,6 @@ rosidl_generator_py/command_msgs/_command_msgs_s.ep.rosidl_typesupport_introspec
 
 /usr/include/x86_64-linux-gnu/bits/stdint-intn.h:
 
-/opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/quaternion__struct.h:
-
 /usr/include/python3.10/cpython/pythonrun.h:
 
 /usr/include/python3.10/cpython/objimpl.h:
@@ -647,8 +631,6 @@ rosidl_generator_c/command_msgs/srv/detail/command__functions.h:
 /usr/include/python3.10/cpython/methodobject.h:
 
 /usr/include/x86_64-linux-gnu/bits/mathcalls.h:
-
-/opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/transform_stamped__struct.h:
 
 /usr/include/python3.10/cpython/unicodeobject.h:
 

@@ -34,6 +34,7 @@ BLOCK_WIDTH = 0.04
 BLOCK_LENGTH = 0.119
 PULL_FROM = 0.11
 PULL_AMT = 0.1
+PUSH = BLOCK_LENGTH + 0.02
 
 class UR7e_Movement(Node):
     def __init__(self):
@@ -72,15 +73,85 @@ class UR7e_Movement(Node):
         self.joint_state = msg
         if self.start_joints is None:
             self.start_joints = copy.deepcopy(msg)
-            self.get_logger().info('Recorded the start pose, we will come back here to look for the tape')
+            self.get_logger().info('Recorded the start pose')
 
     def command_callback(self, request, response):
         current_command = request.command
         if current_command == "pull":
             self.pull_callback(request.block_level, request.block_index)
             response.done = True
+        elif current_command == "push":
+            self.push_callback()
+            response.done = True
+        elif current_command == "probe":
+            self.probe_callback()
+            response.done = True
+        elif current_command == "goto":
+            self.go_to_callback(request.block_level, request.block_index)
+            response.done = True
+        elif current_command == "home":
+            self.home_callback
+            response.done = True
         
         return response
+
+    def go_to_callback(self, block_level, block_index):
+        #moves to the "action position" for a given block
+
+        tower_pose = self.tf_buffer.lookup_transform("base_link", "jenga", Time(), timeout=Duration(seconds=0.5))
+        
+        self.tower_pos = tower_pose.transform.translation
+        self.tower_rot = tower_pose.transform.rotation
+        self.block_level = block_level
+        self.block_index = block_index
+        # /cube_pose is the middle of the cube, and /cube_height is how tall it is
+        x, y, z = self.tower_pos.x, self.tower_pos.y, self.tower_pos.z
+        block_x = x - PULL_FROM
+        block_y = (y - 1.5 * BLOCK_WIDTH) + (self.block_index - 0.5) * BLOCK_WIDTH
+        block_z = z + (self.block_level - 0.5) * BLOCK_HEIGHT
+        self.get_logger().info(f'Tower at ({x:.3f}, {y:.3f}, {z:.3f})')
+
+        #Move to X, Y, but remain high Z
+        wrist_3_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
+        current_z = wrist_3_pose.transform.translation.z
+        pre_grasp_ik_tall = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, current_z)
+        self.job_queue.append([pre_grasp_ik_tall, 1.0, 1.0])
+
+        #Move to grasp height
+        grasp_height = block_z + GRIPPER_LENGTH
+        grasp_ik = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, grasp_height)
+        self.job_queue.append([grasp_ik, 1.0, 1.0])
+
+        self.execute_jobs()
+
+
+    def push_callback(self):
+        #push all the way in, and then pull back to home
+        
+        current_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
+        current_x = current_pose.transform.translation.x
+        current_y = current_pose.transform.translation.y
+        current_z = current_pose.transform.translation.z
+
+        #push
+        push_ik = self.ik_planner.compute_ik(self.joint_state, current_x + PUSH, current_y, current_z)
+        self.job_queue.append([push_ik, 0.05, 1.0])
+
+        #pull_out
+        return_ik = self.ik_planner.compute_ik(self.joint_state, current_x, current_y, current_z)
+        self.job_queue.append([return_ik, 1.0, 1.0])
+
+        self.execute_jobs()
+
+    def probe_callback(self):
+        #probes a given block
+        pass
+
+    def home_callback(self):
+        #moves back to the observation/home pose
+        self.job_queue.append([self.start_joints, 1.0, 1.0])
+
+        self.execute_jobs()    
 
     def pull_callback(self, block_level, block_index):
         if self.tower_pos is not None or self.tower_rot is not None:
@@ -110,7 +181,7 @@ class UR7e_Movement(Node):
         wrist_3_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
         current_z = wrist_3_pose.transform.translation.z
         pre_grasp_ik_tall = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, current_z)
-        self.job_queue.append(pre_grasp_ik_tall)
+        self.job_queue.append([pre_grasp_ik_tall, 1.0, 1.0])
 
         #Rotate the grasper so that it can grab the block
         rot_matrix = np.array([[0, -1, 0],
@@ -119,17 +190,17 @@ class UR7e_Movement(Node):
         quat = R.from_matrix(rot_matrix).as_quat()
         print(quat)
         pre_grasp_ik_tall_rotate =  self.ik_planner.compute_ik(self.joint_state, block_x, block_y, current_z, quat[0], quat[1], quat[2], quat[3])
-        self.job_queue.append(pre_grasp_ik_tall_rotate)
+        self.job_queue.append([pre_grasp_ik_tall_rotate, 1.0, 1.0])
 
         #Move to the block X and block Y, and a Z that is PRE_GRASP_CLEARANCE above Z
         true_z = GRIPPER_LENGTH + PRE_GRASP_CLEARANCE + block_z
         pre_grasp_ik = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, true_z, quat[0], quat[1], quat[2], quat[3])
-        self.job_queue.append(pre_grasp_ik)
+        self.job_queue.append([pre_grasp_ik, 1.0, 1.0])
 
         #Move to grasp height
         grasp_height = block_z + GRIPPER_LENGTH
         grasp_ik = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, grasp_height, quat[0], quat[1], quat[2], quat[3])
-        self.job_queue.append(grasp_ik)
+        self.job_queue.append([grasp_ik, 1.0, 1.0])
 
         #Close the gripper. See job_queue entries defined in init above for how to add this action.
         self.job_queue.append('toggle_grip')
@@ -137,13 +208,13 @@ class UR7e_Movement(Node):
         #Pull the block out
         pull_x = block_x - PULL_AMT
         post_grasp_ik = self.ik_planner.compute_ik(self.joint_state, pull_x, block_y, grasp_height, quat[0], quat[1], quat[2], quat[3])
-        self.job_queue.append(post_grasp_ik)
+        self.job_queue.append([post_grasp_ik, 0.01, 1.0])
 
         #Go back to high Z
-        self.job_queue.append(pre_grasp_ik_tall)
+        self.job_queue.append([pre_grasp_ik_tall, 1.0, 1.0])
 
         #Go back to the start pose (self.start_joints) so the camera can see the table again
-        self.job_queue.append(self.start_joints)
+        self.job_queue.append([self.start_joints, 1.0, 1.0])
 
         self.execute_jobs()
 
@@ -157,7 +228,7 @@ class UR7e_Movement(Node):
         self.get_logger().info(f"Executing job queue, {len(self.job_queue)} jobs remaining.")
         next_job = self.job_queue.pop(0)
 
-        if isinstance(next_job, JointState):
+        if isinstance(next_job[0], JointState):
 
             traj = self.ik_planner.plan_to_joints(next_job)
             if traj is None:

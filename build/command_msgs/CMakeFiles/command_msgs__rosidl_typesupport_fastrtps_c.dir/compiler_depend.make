@@ -225,17 +225,9 @@ CMakeFiles/command_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fa
   /usr/include/malloc.h \
   rosidl_generator_c/command_msgs/srv/detail/command__struct.h \
   /opt/ros/humble/include/rosidl_runtime_c/rosidl_runtime_c/string.h \
-  /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/transform_stamped__struct.h \
-  /opt/ros/humble/include/std_msgs/std_msgs/msg/detail/header__struct.h \
-  /opt/ros/humble/include/builtin_interfaces/builtin_interfaces/msg/detail/time__struct.h \
-  /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/transform__struct.h \
-  /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/vector3__struct.h \
-  /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/quaternion__struct.h \
   rosidl_generator_c/command_msgs/srv/detail/command__functions.h \
   /usr/include/c++/11/stdlib.h \
   rosidl_generator_c/command_msgs/msg/rosidl_generator_c__visibility_control.h \
-  /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/transform_stamped__functions.h \
-  /opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/rosidl_generator_c__visibility_control.h \
   /opt/ros/humble/include/rosidl_runtime_c/rosidl_runtime_c/string_functions.h \
   /opt/ros/humble/include/rosidl_typesupport_fastrtps_cpp/rosidl_typesupport_fastrtps_cpp/service_type_support.h \
   /opt/ros/humble/include/rmw/rmw/types.h \
@@ -297,22 +289,6 @@ rosidl_generator_c/command_msgs/srv/command.h:
 
 /opt/ros/humble/include/rmw/rmw/init_options.h:
 
-/opt/ros/humble/include/rmw/rmw/init.h:
-
-/opt/ros/humble/include/rmw/rmw/events_statuses/requested_deadline_missed.h:
-
-/opt/ros/humble/include/rmw/rmw/events_statuses/offered_deadline_missed.h:
-
-/opt/ros/humble/include/rmw/rmw/events_statuses/liveliness_lost.h:
-
-/opt/ros/humble/include/rmw/rmw/events_statuses/liveliness_changed.h:
-
-/opt/ros/humble/include/rmw/rmw/visibility_control.h:
-
-/opt/ros/humble/include/rmw/rmw/events_statuses/message_lost.h:
-
-/opt/ros/humble/include/rmw/rmw/qos_policy_kind.h:
-
 /usr/include/stdlib.h:
 
 /usr/include/c++/11/bits/stl_construct.h:
@@ -324,8 +300,6 @@ rosidl_generator_c/command_msgs/srv/command.h:
 /usr/include/x86_64-linux-gnu/bits/struct_rwlock.h:
 
 /usr/include/strings.h:
-
-/opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/transform_stamped__struct.h:
 
 /usr/include/assert.h:
 
@@ -373,9 +347,9 @@ rosidl_generator_c/command_msgs/srv/detail/command__functions.h:
 
 /usr/include/c++/11/iostream:
 
-/usr/include/x86_64-linux-gnu/bits/endianness.h:
+/opt/ros/humble/include/rmw/rmw/visibility_control.h:
 
-/opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/quaternion__struct.h:
+/usr/include/x86_64-linux-gnu/bits/endianness.h:
 
 /usr/include/x86_64-linux-gnu/bits/locale.h:
 
@@ -389,11 +363,11 @@ rosidl_generator_c/command_msgs/srv/detail/command__functions.h:
 
 /usr/include/x86_64-linux-gnu/sys/select.h:
 
+/opt/ros/humble/include/rmw/rmw/events_statuses/requested_deadline_missed.h:
+
 /usr/include/c++/11/cctype:
 
 /usr/include/x86_64-linux-gnu/bits/stdint-intn.h:
-
-/opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/rosidl_generator_c__visibility_control.h:
 
 rosidl_typesupport_fastrtps_c/command_msgs/msg/rosidl_typesupport_fastrtps_c__visibility_control.h:
 
@@ -439,6 +413,8 @@ rosidl_typesupport_fastrtps_c/command_msgs/msg/rosidl_typesupport_fastrtps_c__vi
 
 /usr/include/x86_64-linux-gnu/bits/types/struct_itimerspec.h:
 
+/opt/ros/humble/include/rmw/rmw/events_statuses/liveliness_lost.h:
+
 /usr/include/linux/errno.h:
 
 /usr/include/c++/11/debug/debug.h:
@@ -467,7 +443,7 @@ rosidl_typesupport_fastrtps_c/command_msgs/msg/rosidl_typesupport_fastrtps_c__vi
 
 /usr/include/c++/11/bits/stl_function.h:
 
-/opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/transform__struct.h:
+/opt/ros/humble/include/rmw/rmw/events_statuses/offered_deadline_missed.h:
 
 /usr/include/x86_64-linux-gnu/bits/types/time_t.h:
 
@@ -719,10 +695,6 @@ rosidl_generator_c/command_msgs/msg/rosidl_generator_c__visibility_control.h:
 
 /usr/include/c++/11/bits/nested_exception.h:
 
-/opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/vector3__struct.h:
-
-/opt/ros/humble/include/geometry_msgs/geometry_msgs/msg/detail/transform_stamped__functions.h:
-
 /usr/include/c++/11/vector:
 
 rosidl_typesupport_fastrtps_c/command_msgs/srv/detail/command__rosidl_typesupport_fastrtps_c.h:
@@ -803,10 +775,6 @@ rosidl_typesupport_fastrtps_c/command_msgs/srv/detail/command__rosidl_typesuppor
 
 /opt/ros/humble/include/rosidl_runtime_c/rosidl_runtime_c/string.h:
 
-/opt/ros/humble/include/std_msgs/std_msgs/msg/detail/header__struct.h:
-
-/opt/ros/humble/include/builtin_interfaces/builtin_interfaces/msg/detail/time__struct.h:
-
 /usr/include/c++/11/stdlib.h:
 
 /opt/ros/humble/include/rosidl_runtime_c/rosidl_runtime_c/string_functions.h:
@@ -834,3 +802,11 @@ rosidl_generator_c/command_msgs/srv/detail/command__struct.h:
 /opt/ros/humble/include/rmw/rmw/events_statuses/events_statuses.h:
 
 /opt/ros/humble/include/rmw/rmw/events_statuses/incompatible_qos.h:
+
+/opt/ros/humble/include/rmw/rmw/events_statuses/liveliness_changed.h:
+
+/opt/ros/humble/include/rmw/rmw/qos_policy_kind.h:
+
+/opt/ros/humble/include/rmw/rmw/events_statuses/message_lost.h:
+
+/opt/ros/humble/include/rmw/rmw/init.h:
