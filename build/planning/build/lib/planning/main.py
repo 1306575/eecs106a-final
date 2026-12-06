@@ -18,6 +18,8 @@ from tf2_ros import Buffer, TransformListener
 from scipy.spatial.transform import Rotation as R
 from command_msgs.srv import Command
 import numpy as np
+# import time
+
 
 from planning.ik import IKPlanner
 
@@ -47,6 +49,7 @@ class UR7e_Movement(Node):
         self.command_client = self.create_service(Command, 'jenga_command', self.command_callback)
 
         self.command_done = True
+        self.status_msg = "Done"
 
         self.status_service = self.create_service(
             Trigger,
@@ -79,7 +82,8 @@ class UR7e_Movement(Node):
 
     def status_callback(self, request, response):
         response.success = self.command_done
-        response.message = "Done" if self.command_done else "Executing"
+        # response.message = "Done" if self.command_done else "Executing"
+        response.message = self.status_msg
         return response
 
     def joint_state_callback(self, msg: JointState):
@@ -90,24 +94,32 @@ class UR7e_Movement(Node):
 
     def command_callback(self, request, response):
         if not self.command_done:
+            self.get_logger().warn(f"Busy, rejecting '{request.command}'")
             response.done = False
             return response
 
         self.command_done = False
         
         current_command = request.command
-        
-        if current_command == "pull":
-            self.pull_callback(request.block_level, request.block_index)
-        elif current_command == "push":
-            self.push_callback()
-        elif current_command == "probe":
-            self.probe_callback()
-        elif current_command == "goto":
-            self.go_to_callback(request.block_level, request.block_index)
-        elif current_command == "home":
-            self.home_callback()
-        
+        self.status_msg = f"Executing {current_command}"
+        self.job_queue.clear()
+        try:
+            if current_command == "pull":
+                self.pull_callback(request.block_level, request.block_index)
+            elif current_command == "push":
+                self.push_callback()
+            elif current_command == "probe":
+                self.probe_callback()
+            elif current_command == "goto":
+                self.go_to_callback(request.block_level, request.block_index)
+            elif current_command == "home":
+                self.home_callback()
+            else:
+                self._abort(f"unknown command '{current_command}'")
+        except Exception as e:
+            # e.g. lookup_transform fails because the tag is not visible
+            self._abort(f"{current_command} raised {type(e).__name__}: {e}")
+        response.done = True
         return response
 
     def go_to_callback(self, block_level, block_index):
@@ -160,7 +172,9 @@ class UR7e_Movement(Node):
 
     def probe_callback(self):
         #probes a given block
-        pass
+        # TODO: not implemented yet. execute_jobs() on an empty queue finishes the command.
+        self.get_logger().warn("probe is not implemented yet")
+        self.execute_jobs()
 
     def home_callback(self):
         #moves back to the observation/home pose
@@ -169,13 +183,12 @@ class UR7e_Movement(Node):
         self.execute_jobs()    
 
     def pull_callback(self, block_level, block_index):
-        if self.tower_pos is not None or self.tower_rot is not None:
-            return
-
-        tower_pose = self.tf_buffer.lookup_transform("base_link", "jenga", Time(), timeout=Duration(seconds=0.5))
-
-        self.tower_pos = tower_pose.transform.translation
-        self.tower_rot = tower_pose.transform.rotation
+        # Reuse the tower pose from goto if we have one (the camera may not see the tag
+        # anymore after goto moved the arm); otherwise look it up now.
+        if self.tower_pos is None:
+            tower_pose = self.tf_buffer.lookup_transform("base_link", "jenga", Time(), timeout=Duration(seconds=0.5))
+            self.tower_pos = tower_pose.transform.translation
+            self.tower_rot = tower_pose.transform.rotation
         self.block_level = block_level
         self.block_index = block_index
         # /cube_pose is the middle of the cube, and /cube_height is how tall it is
@@ -238,28 +251,45 @@ class UR7e_Movement(Node):
         if not self.job_queue:
             self.get_logger().info("All jobs completed.")
             #rclpy.shutdown()
-            self.command_done = True
+            # self.command_done = True
+            self._finish_command()
             return
 
         self.get_logger().info(f"Executing job queue, {len(self.job_queue)} jobs remaining.")
         next_job = self.job_queue.pop(0)
 
-        if isinstance(next_job[0], JointState):
-
+        if next_job == 'toggle_grip':
+            self.get_logger().info("Toggling gripper")
+            self._toggle_gripper()
+        elif isinstance(next_job, list) and isinstance(next_job[0], JointState):
             traj = self.ik_planner.plan_to_joints(next_job)
             if traj is None:
-                self.get_logger().error("Failed to plan to position")
+                self._abort("failed to plan to position")
                 return
 
             self.get_logger().info("Planned to position")
-
             self._execute_joint_trajectory(traj.joint_trajectory)
-        elif next_job == 'toggle_grip':
-            self.get_logger().info("Toggling gripper")
-            self._toggle_gripper()
         else:
-            self.get_logger().error("Unknown job type.")
-            self.execute_jobs()  # Proceed to next job
+            # next_job[0] is None when compute_ik failed. Skipping that waypoint and moving
+            # on to the next one could drive the arm into the tower, so stop everything.
+            self._abort("IK failed for a waypoint (or bad job in queue)")
+
+        # if isinstance(next_job[0], JointState):
+
+        #     traj = self.ik_planner.plan_to_joints(next_job)
+        #     if traj is None:
+        #         self.get_logger().error("Failed to plan to position")
+        #         return
+
+        #     self.get_logger().info("Planned to position")
+
+        #     self._execute_joint_trajectory(traj.joint_trajectory)
+        # elif next_job == 'toggle_grip':
+        #     self.get_logger().info("Toggling gripper")
+        #     self._toggle_gripper()
+        # else:
+        #     self.get_logger().error("Unknown job type.")
+        #     self.execute_jobs()  # Proceed to next job
 
     def _switch_to_trajectory_controller(self):
         if not self.switch_cli.wait_for_service(timeout_sec=5.0):
@@ -278,8 +308,9 @@ class UR7e_Movement(Node):
 
     def _toggle_gripper(self):
         if not self.gripper_cli.wait_for_service(timeout_sec=5.0):
-            self.get_logger().error('Gripper service not available')
-            rclpy.shutdown()
+            # self.get_logger().error('Gripper service not available')
+            # rclpy.shutdown()
+            self._abort('gripper service /toggle_gripper not available')
             return
 
         req = Trigger.Request()
@@ -306,8 +337,9 @@ class UR7e_Movement(Node):
     def _on_goal_sent(self, future):
         goal_handle = future.result()
         if not goal_handle.accepted:
-            self.get_logger().error('bonk')
-            rclpy.shutdown()
+            self._abort('trajectory goal rejected by controller')
+            # self.get_logger().error('bonk')
+            # rclpy.shutdown()
             return
 
         self.get_logger().info('Executing...')
@@ -317,10 +349,27 @@ class UR7e_Movement(Node):
     def _on_exec_done(self, future):
         try:
             result = future.result().result
-            self.get_logger().info('Execution complete.')
-            self.execute_jobs()  # Proceed to next job
         except Exception as e:
-            self.get_logger().error(f'Execution failed: {e}')
+            self._abort(f'execution failed: {e}')
+            return
+
+        if result.error_code != FollowJointTrajectory.Result.SUCCESSFUL:
+            self._abort(f'controller error {result.error_code}: {result.error_string}')
+            return
+
+        self.get_logger().info('Execution complete.')
+        self.execute_jobs()  
+    
+    def _finish_command(self):
+        self.job_queue.clear()
+        self.command_done = True
+        self.status_msg = "Done"
+
+    def _abort(self, reason):
+        self.get_logger().error(f"Aborting command: {reason}")
+        self.job_queue.clear()
+        self.command_done = True
+        self.status_msg = f"Failed: {reason}"
 
 
 def main(args=None):

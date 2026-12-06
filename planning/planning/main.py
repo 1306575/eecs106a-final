@@ -62,6 +62,14 @@ class UR7e_Movement(Node):
             '/scaled_joint_trajectory_controller/follow_joint_trajectory'
         )
 
+        self.force_pub = self.create_publisher(
+            Float32,
+            '/probe_force',
+            10
+        )
+
+        self.measured_force = None
+
         self.gripper_cli = self.create_client(Trigger, '/toggle_gripper')
         self.switch_cli = self.create_client(SwitchController, '/controller_manager/switch_controller')
 
@@ -174,6 +182,13 @@ class UR7e_Movement(Node):
         #probes a given block
         # TODO: not implemented yet. execute_jobs() on an empty queue finishes the command.
         self.get_logger().warn("probe is not implemented yet")
+
+
+        force_msg = Float32()
+        # force_msg.data = measured_force
+
+        self.force_pub.publish(force_msg)
+
         self.execute_jobs()
 
     def home_callback(self):
