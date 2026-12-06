@@ -100,11 +100,6 @@ class Command_Node(Node):
 
         return False
 
-# def main(args=None):
-#     rclpy.init(args=args)
-#     node = UR7e_Movement()
-#     rclpy.spin(node)
-#     node.destroy_node()
 
 def main(args=None):
     rclpy.init(args=args)
