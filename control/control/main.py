@@ -18,6 +18,7 @@ from tf2_ros import Buffer, TransformListener
 from scipy.spatial.transform import Rotation as R
 from command_msgs.srv import Command
 import numpy as np
+import time
 
 from planning.ik import IKPlanner
 
@@ -76,6 +77,11 @@ class Command_Node(Node):
             self.get_logger().error("Command service failed")
             return False
 
+        if not response.done:
+            # server was busy (or rejected it): the command never ran
+            self.get_logger().error(f"{command_type} was rejected by the movement node")
+            return False
+
         # 2. Poll the movement node until command_done == True
         self.get_logger().info(f"Waiting for {command_type} to finish...")
 
@@ -92,27 +98,40 @@ class Command_Node(Node):
                 return False
 
             if status_response.success:
+                # self.get_logger().info(f"{command_type} completed!")
+                if status_response.message.startswith("Failed"):
+                    self.get_logger().error(f"{command_type} {status_response.message}")
+                    return False
                 self.get_logger().info(f"{command_type} completed!")
                 return True
 
             # Wait briefly before polling again
-            rclpy.spin_once(self, timeout_sec=0.1)
+            time.sleep(0.1)
+            # rclpy.spin_once(self, timeout_sec=0.1)
 
         return False
 
 
 def main(args=None):
+
     rclpy.init(args=args)
     node = Command_Node()
 
-    node.send_command_and_wait("goto", 3, 3)
+    # node.send_command_and_wait("goto", 3, 3)
 
-    node.send_command_and_wait("push", 3, 3)
+    # node.send_command_and_wait("push", 3, 3)
 
-    node.send_command_and_wait("home", 3, 3)
+    # node.send_command_and_wait("home", 3, 3)
 
-    print("All commands completed!")
+    # print("All commands completed!")
 
+    # stop the sequence at the first step that fails
+    for cmd in ["goto", "push", "home"]:
+        if not node.send_command_and_wait(cmd, 3, 3):
+            print(f"Stopped: {cmd} failed")
+            break
+    else:
+        print("All commands completed!")
     node.destroy_node()
     rclpy.shutdown()
 
