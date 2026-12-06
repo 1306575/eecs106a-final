@@ -40,6 +40,11 @@ class Command_Node(Node):
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
 
+        self.status_client = self.create_client(Trigger, 'jenga_status')
+
+        while not self.status_client.wait_for_service(timeout_sec=1.0):
+            self.get_logger().info('Waiting for status service...')
+
         self.service_client = self.create_client(Command, 'jenga_command')
         while not self.service_client.wait_for_service(timeout_sec=1.0):
             self.get_logger().info('service not available, waiting again...')
@@ -56,6 +61,45 @@ class Command_Node(Node):
         rclpy.spin_until_future_complete(self, self.future)
         return self.future.result()
 
+    def send_command_and_wait(self, command_type, block_level, block_index):
+
+        self.get_logger().info(f"Sending command: {command_type}")
+
+        # 1. Send the movement command
+        response = self.send_request(
+            command_type,
+            block_level,
+            block_index
+        )
+
+        if response is None:
+            self.get_logger().error("Command service failed")
+            return False
+
+        # 2. Poll the movement node until command_done == True
+        self.get_logger().info(f"Waiting for {command_type} to finish...")
+
+        while rclpy.ok():
+
+            status_future = self.status_client.call_async(Trigger.Request())
+
+            rclpy.spin_until_future_complete(self, status_future)
+
+            status_response = status_future.result()
+
+            if status_response is None:
+                self.get_logger().error("Failed to get movement status")
+                return False
+
+            if status_response.success:
+                self.get_logger().info(f"{command_type} completed!")
+                return True
+
+            # Wait briefly before polling again
+            rclpy.spin_once(self, timeout_sec=0.1)
+
+        return False
+
 # def main(args=None):
 #     rclpy.init(args=args)
 #     node = UR7e_Movement()
@@ -66,35 +110,17 @@ def main(args=None):
     rclpy.init(args=args)
     node = Command_Node()
 
-    # response = node.send_request("goto", 3, 3)
-    # response = node.send_request("push", 3, 3)
-    # response = node.send_request("home", 3, 3)
+    node.send_command_and_wait("goto", 3, 3)
 
-    response = node.send_request("goto", 3, 3).done
+    node.send_command_and_wait("push", 3, 3)
 
-    while rclpy.ok() and response is not True:
-        rclpy.spin_once(node, timeout_sec=0.1)
+    node.send_command_and_wait("home", 3, 3)
 
-    print("goto done")
-
-    response = False
-    response = node.send_request("push", 3, 3).done
-
-    while rclpy.ok() and response is not True:
-        rclpy.spin_once(node, timeout_sec=0.1)
-
-    print("push done")
-
-    response = False
-    response = node.send_request("home", 3, 3).done
-
-    while rclpy.ok() and response is not True:
-        rclpy.spin_once(node, timeout_sec=0.1)
-
-    print("back home")
+    print("All commands completed!")
 
     node.destroy_node()
     rclpy.shutdown()
+
 
 
 if __name__ == '__main__':

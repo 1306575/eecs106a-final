@@ -46,6 +46,14 @@ class UR7e_Movement(Node):
         self.joint_state_sub = self.create_subscription(JointState, '/joint_states', self.joint_state_callback, 1)
         self.command_client = self.create_service(Command, 'jenga_command', self.command_callback)
 
+        self.command_done = True
+
+        self.status_service = self.create_service(
+            Trigger,
+            'jenga_status',
+            self.status_callback
+        )
+
         self.exec_ac = ActionClient(
             self, FollowJointTrajectory,
             '/scaled_joint_trajectory_controller/follow_joint_trajectory'
@@ -69,6 +77,11 @@ class UR7e_Movement(Node):
         # after free driving, the trajectory controller might not be the active one anymore
         self._switch_to_trajectory_controller()
 
+    def status_callback(self, request, response):
+        response.success = self.command_done
+        response.message = "Done" if self.command_done else "Executing"
+        return response
+
     def joint_state_callback(self, msg: JointState):
         self.joint_state = msg
         if self.start_joints is None:
@@ -76,22 +89,24 @@ class UR7e_Movement(Node):
             self.get_logger().info('Recorded the start pose')
 
     def command_callback(self, request, response):
+        if not self.command_done:
+            response.done = False
+            return response
+
+        self.command_done = False
+        
         current_command = request.command
+        
         if current_command == "pull":
             self.pull_callback(request.block_level, request.block_index)
-            response.done = True
         elif current_command == "push":
             self.push_callback()
-            response.done = True
         elif current_command == "probe":
             self.probe_callback()
-            response.done = True
         elif current_command == "goto":
             self.go_to_callback(request.block_level, request.block_index)
-            response.done = True
         elif current_command == "home":
-            self.home_callback
-            response.done = True
+            self.home_callback()
         
         return response
 
@@ -222,7 +237,8 @@ class UR7e_Movement(Node):
     def execute_jobs(self):
         if not self.job_queue:
             self.get_logger().info("All jobs completed.")
-            rclpy.shutdown()
+            #rclpy.shutdown()
+            self.command_done = True
             return
 
         self.get_logger().info(f"Executing job queue, {len(self.job_queue)} jobs remaining.")
