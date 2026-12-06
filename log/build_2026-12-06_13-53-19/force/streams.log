@@ -1,0 +1,36 @@
+[3.241s] Invoking command in '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/force': PYTHONPATH=/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/force/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/force/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../build/force build --build-base /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/force/build install --record /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/force/install.log --install-scripts $base/lib/force --single-version-externally-managed install_data
+[3.558s] running egg_info
+[3.558s] creating ../build/force/force.egg-info
+[3.559s] writing ../build/force/force.egg-info/PKG-INFO
+[3.566s] writing dependency_links to ../build/force/force.egg-info/dependency_links.txt
+[3.570s] writing entry points to ../build/force/force.egg-info/entry_points.txt
+[3.577s] writing requirements to ../build/force/force.egg-info/requires.txt
+[3.577s] writing top-level names to ../build/force/force.egg-info/top_level.txt
+[3.578s] writing manifest file '../build/force/force.egg-info/SOURCES.txt'
+[3.581s] reading manifest file '../build/force/force.egg-info/SOURCES.txt'
+[3.582s] writing manifest file '../build/force/force.egg-info/SOURCES.txt'
+[3.583s] running build
+[3.584s] running build_py
+[3.584s] creating /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/force/build
+[3.586s] creating /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/force/build/lib
+[3.588s] creating /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/force/build/lib/force
+[3.593s] copying force/force.py -> /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/force/build/lib/force
+[3.597s] copying force/__init__.py -> /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/force/build/lib/force
+[3.599s] running install
+[3.599s] running install_lib
+[3.602s] creating /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/force/lib/python3.10/site-packages/force
+[3.608s] copying /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/force/build/lib/force/__init__.py -> /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/force/lib/python3.10/site-packages/force
+[3.609s] copying /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/force/build/lib/force/force.py -> /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/force/lib/python3.10/site-packages/force
+[3.620s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/force/lib/python3.10/site-packages/force/__init__.py to __init__.cpython-310.pyc
+[3.626s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/force/lib/python3.10/site-packages/force/force.py to force.cpython-310.pyc
+[3.636s] running install_data
+[3.637s] creating /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/force/share/ament_index
+[3.638s] creating /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/force/share/ament_index/resource_index
+[3.638s] creating /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/force/share/ament_index/resource_index/packages
+[3.639s] copying resource/force -> /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/force/share/ament_index/resource_index/packages
+[3.644s] copying package.xml -> /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/force/share/force
+[3.649s] running install_egg_info
+[3.652s] Copying ../build/force/force.egg-info to /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/force/lib/python3.10/site-packages/force-0.0.0-py3.10.egg-info
+[3.694s] running install_scripts
+[3.718s] writing list of installed files to '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/force/install.log'
+[3.819s] Invoked command in '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/force' returned '0': PYTHONPATH=/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/force/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/force/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../build/force build --build-base /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/force/build install --record /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/force/install.log --install-scripts $base/lib/force --single-version-externally-managed install_data

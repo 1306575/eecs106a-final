@@ -27,7 +27,7 @@ TAPE_SETTLE_SEC = 1.0  # wait this long after getting back to the start pose bef
 
 # How far below wrist_3_link the fingertips are. Measure this on your gripper!
 # The IK targets are for wrist_3_link, so add this to where you want the fingertips to be.
-GRIPPER_LENGTH = 0.14
+GRIPPER_LENGTH = 0.205
 PRE_GRASP_CLEARANCE = 0.1  # how far above the cube the fingertips start
 TABLE_CLEARANCE = 0.01  # never bring the fingertips (or the held cube) closer than this to the table
 
@@ -36,6 +36,7 @@ BLOCK_WIDTH = 0.04
 BLOCK_LENGTH = 0.119
 PULL_FROM = 0.11
 PULL_AMT = 0.1
+PUSHER_LENGTH = 0.16375
 PUSH = BLOCK_LENGTH + 0.02
 
 class UR7e_Movement(Node):
@@ -122,6 +123,8 @@ class UR7e_Movement(Node):
                 self.go_to_callback(request.block_level, request.block_index)
             elif current_command == "home":
                 self.home_callback()
+            elif current_command == "calib":
+                self.calibrate_callback()
             else:
                 self._abort(f"unknown command '{current_command}'")
         except Exception as e:
@@ -141,7 +144,7 @@ class UR7e_Movement(Node):
         self.block_index = block_index
         # /cube_pose is the middle of the cube, and /cube_height is how tall it is
         x, y, z = self.tower_pos.x, self.tower_pos.y, self.tower_pos.z
-        block_x = x - PULL_FROM
+        block_x = x - PUSHER_LENGTH - (BLOCK_LENGTH/2)
         block_y = (y - 1.5 * BLOCK_WIDTH) + (self.block_index - 0.5) * BLOCK_WIDTH
         block_z = z + (self.block_level - 0.5) * BLOCK_HEIGHT
         self.get_logger().info(f'Tower at ({x:.3f}, {y:.3f}, {z:.3f})')
@@ -159,6 +162,17 @@ class UR7e_Movement(Node):
 
         self.execute_jobs()
 
+    def calibrate_callback(self):
+        desired_pose = self.tf_buffer.lookup_transform("base_link", "jenga", Time(), timeout=Duration(seconds=0.5))
+        x = desired_pose.transform.translation.x
+        y = desired_pose.transform.translation.y
+        z = desired_pose.transform.translation.z
+
+        ik = self.ik_planner.compute_ik(self.joint_state, x, y, z + 0.05)
+
+        self.job_queue.append([ik, 1.0, 1.0])
+
+        self.execute_jobs()
 
     def push_callback(self):
         #push all the way in, and then pull back to home
