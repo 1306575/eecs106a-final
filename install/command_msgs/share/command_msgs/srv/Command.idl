@@ -14,6 +14,8 @@ module command_msgs {
     };
     struct Command_Response {
       boolean done;
+
+      boolean valid_block;
     };
   };
 };

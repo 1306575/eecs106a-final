@@ -9,6 +9,7 @@ setup.py
 ../build/force/force.egg-info/top_level.txt
 ../build/force/force.egg-info/zip-safe
 force/__init__.py
+force/client.py
 force/force.py
 resource/force
 test/test_copyright.py

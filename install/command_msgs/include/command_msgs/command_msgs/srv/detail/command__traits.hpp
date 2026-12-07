@@ -155,6 +155,13 @@ inline void to_flow_style_yaml(
   {
     out << "done: ";
     rosidl_generator_traits::value_to_yaml(msg.done, out);
+    out << ", ";
+  }
+
+  // member: valid_block
+  {
+    out << "valid_block: ";
+    rosidl_generator_traits::value_to_yaml(msg.valid_block, out);
   }
   out << "}";
 }  // NOLINT(readability/fn_size)
@@ -170,6 +177,16 @@ inline void to_block_style_yaml(
     }
     out << "done: ";
     rosidl_generator_traits::value_to_yaml(msg.done, out);
+    out << "\n";
+  }
+
+  // member: valid_block
+  {
+    if (indentation > 0) {
+      out << std::string(indentation, ' ');
+    }
+    out << "valid_block: ";
+    rosidl_generator_traits::value_to_yaml(msg.valid_block, out);
     out << "\n";
   }
 }  // NOLINT(readability/fn_size)

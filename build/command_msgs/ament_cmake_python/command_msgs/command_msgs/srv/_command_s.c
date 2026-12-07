@@ -209,6 +209,15 @@ bool command_msgs__srv__command__response__convert_from_py(PyObject * _pymsg, vo
     ros_message->done = (Py_True == field);
     Py_DECREF(field);
   }
+  {  // valid_block
+    PyObject * field = PyObject_GetAttrString(_pymsg, "valid_block");
+    if (!field) {
+      return false;
+    }
+    assert(PyBool_Check(field));
+    ros_message->valid_block = (Py_True == field);
+    Py_DECREF(field);
+  }
 
   return true;
 }
@@ -236,6 +245,17 @@ PyObject * command_msgs__srv__command__response__convert_to_py(void * raw_ros_me
     field = PyBool_FromLong(ros_message->done ? 1 : 0);
     {
       int rc = PyObject_SetAttrString(_pymessage, "done", field);
+      Py_DECREF(field);
+      if (rc) {
+        return NULL;
+      }
+    }
+  }
+  {  // valid_block
+    PyObject * field = NULL;
+    field = PyBool_FromLong(ros_message->valid_block ? 1 : 0);
+    {
+      int rc = PyObject_SetAttrString(_pymessage, "valid_block", field);
       Py_DECREF(field);
       if (rc) {
         return NULL;

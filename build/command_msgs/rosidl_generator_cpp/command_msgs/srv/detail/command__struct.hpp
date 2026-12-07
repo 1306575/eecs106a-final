@@ -182,6 +182,7 @@ struct Command_Response_
       rosidl_runtime_cpp::MessageInitialization::ZERO == _init)
     {
       this->done = false;
+      this->valid_block = false;
     }
   }
 
@@ -192,6 +193,7 @@ struct Command_Response_
       rosidl_runtime_cpp::MessageInitialization::ZERO == _init)
     {
       this->done = false;
+      this->valid_block = false;
     }
   }
 
@@ -199,12 +201,21 @@ struct Command_Response_
   using _done_type =
     bool;
   _done_type done;
+  using _valid_block_type =
+    bool;
+  _valid_block_type valid_block;
 
   // setters for named parameter idiom
   Type & set__done(
     const bool & _arg)
   {
     this->done = _arg;
+    return *this;
+  }
+  Type & set__valid_block(
+    const bool & _arg)
+  {
+    this->valid_block = _arg;
     return *this;
   }
 
@@ -251,6 +262,9 @@ struct Command_Response_
   bool operator==(const Command_Response_ & other) const
   {
     if (this->done != other.done) {
+      return false;
+    }
+    if (this->valid_block != other.valid_block) {
       return false;
     }
     return true;

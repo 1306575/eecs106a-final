@@ -46,6 +46,7 @@ typedef struct command_msgs__srv__Command_Request__Sequence
 typedef struct command_msgs__srv__Command_Response
 {
   bool done;
+  bool valid_block;
 } command_msgs__srv__Command_Response;
 
 // Struct for a sequence of command_msgs__srv__Command_Response.

@@ -157,7 +157,7 @@ void command_msgs__srv__Command_Response__rosidl_typesupport_introspection_c__Co
   command_msgs__srv__Command_Response__fini(message_memory);
 }
 
-static rosidl_typesupport_introspection_c__MessageMember command_msgs__srv__Command_Response__rosidl_typesupport_introspection_c__Command_Response_message_member_array[1] = {
+static rosidl_typesupport_introspection_c__MessageMember command_msgs__srv__Command_Response__rosidl_typesupport_introspection_c__Command_Response_message_member_array[2] = {
   {
     "done",  // name
     rosidl_typesupport_introspection_c__ROS_TYPE_BOOLEAN,  // type
@@ -174,13 +174,30 @@ static rosidl_typesupport_introspection_c__MessageMember command_msgs__srv__Comm
     NULL,  // fetch(index, &value) function pointer
     NULL,  // assign(index, value) function pointer
     NULL  // resize(index) function pointer
+  },
+  {
+    "valid_block",  // name
+    rosidl_typesupport_introspection_c__ROS_TYPE_BOOLEAN,  // type
+    0,  // upper bound of string
+    NULL,  // members of sub message
+    false,  // is array
+    0,  // array size
+    false,  // is upper bound
+    offsetof(command_msgs__srv__Command_Response, valid_block),  // bytes offset in struct
+    NULL,  // default value
+    NULL,  // size() function pointer
+    NULL,  // get_const(index) function pointer
+    NULL,  // get(index) function pointer
+    NULL,  // fetch(index, &value) function pointer
+    NULL,  // assign(index, value) function pointer
+    NULL  // resize(index) function pointer
   }
 };
 
 static const rosidl_typesupport_introspection_c__MessageMembers command_msgs__srv__Command_Response__rosidl_typesupport_introspection_c__Command_Response_message_members = {
   "command_msgs__srv",  // message namespace
   "Command_Response",  // message name
-  1,  // number of fields
+  2,  // number of fields
   sizeof(command_msgs__srv__Command_Response),
   command_msgs__srv__Command_Response__rosidl_typesupport_introspection_c__Command_Response_message_member_array,  // message members
   command_msgs__srv__Command_Response__rosidl_typesupport_introspection_c__Command_Response_init_function,  // function to initialize message memory (memory has to be allocated)

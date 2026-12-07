@@ -34,7 +34,7 @@ BLOCK_LENGTH = 0.119
 PULL_FROM = 0.11
 PULL_AMT = 0.1
 
-FORCE_THRESHOLD = 10.0  # Placeholder: calibrate experimentally
+FORCE_THRESHOLD = 200000  # Placeholder: calibrate experimentally
 
 
 class Command_Node(Node):
@@ -182,14 +182,9 @@ class Command_Node(Node):
                 self.get_logger().error("Probe failed.")
                 return
 
-            measured_force = self.measured_force
-
-            if measured_force is None:
-                self.get_logger().error("No force measurement received")
-                return
 
             # Evaluate block
-            if self.evaluate_probe(measured_force):
+            if probe_result.valid_block:
 
                 # Push block
                 self.execute_and_wait("push", level, index)
@@ -220,7 +215,7 @@ def main(args=None):
     # print("All commands completed!")
 
     # stop the sequence at the first step that fails
-    for cmd in ["calib"]:
+    for cmd in ["probe"]:
         if not node.send_command_and_wait(cmd, 4, 2):
             print(f"Stopped: {cmd} failed")
             break

@@ -221,13 +221,16 @@ class Command_Response(metaclass=Metaclass_Command_Response):
 
     __slots__ = [
         '_done',
+        '_valid_block',
     ]
 
     _fields_and_field_types = {
         'done': 'boolean',
+        'valid_block': 'boolean',
     }
 
     SLOT_TYPES = (
+        rosidl_parser.definition.BasicType('boolean'),  # noqa: E501
         rosidl_parser.definition.BasicType('boolean'),  # noqa: E501
     )
 
@@ -236,6 +239,7 @@ class Command_Response(metaclass=Metaclass_Command_Response):
             'Invalid arguments passed to constructor: %s' % \
             ', '.join(sorted(k for k in kwargs.keys() if '_' + k not in self.__slots__))
         self.done = kwargs.get('done', bool())
+        self.valid_block = kwargs.get('valid_block', bool())
 
     def __repr__(self):
         typename = self.__class__.__module__.split('.')
@@ -268,6 +272,8 @@ class Command_Response(metaclass=Metaclass_Command_Response):
             return False
         if self.done != other.done:
             return False
+        if self.valid_block != other.valid_block:
+            return False
         return True
 
     @classmethod
@@ -287,6 +293,19 @@ class Command_Response(metaclass=Metaclass_Command_Response):
                 isinstance(value, bool), \
                 "The 'done' field must be of type 'bool'"
         self._done = value
+
+    @builtins.property
+    def valid_block(self):
+        """Message field 'valid_block'."""
+        return self._valid_block
+
+    @valid_block.setter
+    def valid_block(self, value):
+        if __debug__:
+            assert \
+                isinstance(value, bool), \
+                "The 'valid_block' field must be of type 'bool'"
+        self._valid_block = value
 
 
 class Metaclass_Command(type):

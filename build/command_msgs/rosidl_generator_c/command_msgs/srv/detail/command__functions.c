@@ -273,6 +273,7 @@ command_msgs__srv__Command_Response__init(command_msgs__srv__Command_Response * 
     return false;
   }
   // done
+  // valid_block
   return true;
 }
 
@@ -283,6 +284,7 @@ command_msgs__srv__Command_Response__fini(command_msgs__srv__Command_Response * 
     return;
   }
   // done
+  // valid_block
 }
 
 bool
@@ -293,6 +295,10 @@ command_msgs__srv__Command_Response__are_equal(const command_msgs__srv__Command_
   }
   // done
   if (lhs->done != rhs->done) {
+    return false;
+  }
+  // valid_block
+  if (lhs->valid_block != rhs->valid_block) {
     return false;
   }
   return true;
@@ -308,6 +314,8 @@ command_msgs__srv__Command_Response__copy(
   }
   // done
   output->done = input->done;
+  // valid_block
+  output->valid_block = input->valid_block;
   return true;
 }
 

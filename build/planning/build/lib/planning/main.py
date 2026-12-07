@@ -16,6 +16,7 @@ from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 from sensor_msgs.msg import JointState
 from tf2_ros import Buffer, TransformListener
 from scipy.spatial.transform import Rotation as R
+from std_msgs.msg import Int32
 from command_msgs.srv import Command
 import numpy as np
 # import time
@@ -27,7 +28,8 @@ TAPE_SETTLE_SEC = 1.0  # wait this long after getting back to the start pose bef
 
 # How far below wrist_3_link the fingertips are. Measure this on your gripper!
 # The IK targets are for wrist_3_link, so add this to where you want the fingertips to be.
-GRIPPER_LENGTH = 0.205
+GRIPPER_LENGTH = 0.185 - 0.015
+Y_OFFSET = 0.0
 PRE_GRASP_CLEARANCE = 0.1  # how far above the cube the fingertips start
 TABLE_CLEARANCE = 0.01  # never bring the fingertips (or the held cube) closer than this to the table
 
@@ -38,6 +40,9 @@ PULL_FROM = 0.11
 PULL_AMT = 0.1
 PUSHER_LENGTH = 0.16375
 PUSH = BLOCK_LENGTH + 0.02
+
+FORCE_THRESHOLD = 200000
+NO_FORCE_THRESHOLD = 115000
 
 class UR7e_Movement(Node):
     def __init__(self):
@@ -63,11 +68,17 @@ class UR7e_Movement(Node):
             '/scaled_joint_trajectory_controller/follow_joint_trajectory'
         )
 
+        self.force_sub = self.create_subscription(Int32, '/force', self.force_callback, 1)
+
         self.force_pub = self.create_publisher(
             Float32,
             '/probe_force',
             10
         )
+
+        self.current_force = None
+        self.max_force = 0
+        self.valid_block = False
 
         self.measured_force = None
 
@@ -78,6 +89,11 @@ class UR7e_Movement(Node):
         self.tower_rot = None
         self.block_level = None
         self.block_index = None
+
+        self.probe_active = False
+        self.probe_step = 0
+        self.probe_tries = 0
+        self.probe_start_x = None
         
         self.joint_state = None
         self.start_joints = None  # where you free drove the robot to, recorded on startup
@@ -89,6 +105,13 @@ class UR7e_Movement(Node):
         # after free driving, the trajectory controller might not be the active one anymore
         self._switch_to_trajectory_controller()
 
+    def force_callback(self, msg):
+        self.current_force = msg.data
+        print(self.current_force)
+
+        if msg.data > self.max_force:
+            self.max_force = msg.data
+        
     def status_callback(self, request, response):
         response.success = self.command_done
         # response.message = "Done" if self.command_done else "Executing"
@@ -144,8 +167,8 @@ class UR7e_Movement(Node):
         self.block_index = block_index
         # /cube_pose is the middle of the cube, and /cube_height is how tall it is
         x, y, z = self.tower_pos.x, self.tower_pos.y, self.tower_pos.z
-        block_x = x - PUSHER_LENGTH - (BLOCK_LENGTH/2)
-        block_y = (y - 1.5 * BLOCK_WIDTH) + (self.block_index - 0.5) * BLOCK_WIDTH
+        block_x = x - PUSHER_LENGTH - (BLOCK_LENGTH/2) - 0.02
+        block_y = (y - 1.5 * BLOCK_WIDTH) + (self.block_index - 0.5) * BLOCK_WIDTH + Y_OFFSET
         block_z = z + (self.block_level - 0.5) * BLOCK_HEIGHT
         self.get_logger().info(f'Tower at ({x:.3f}, {y:.3f}, {z:.3f})')
 
@@ -163,12 +186,12 @@ class UR7e_Movement(Node):
         self.execute_jobs()
 
     def calibrate_callback(self):
-        desired_pose = self.tf_buffer.lookup_transform("base_link", "jenga", Time(), timeout=Duration(seconds=0.5))
+        desired_pose = self.tf_buffer.lookup_transform("base_link", "ar_marker_1", Time(), timeout=Duration(seconds=0.5))
         x = desired_pose.transform.translation.x
         y = desired_pose.transform.translation.y
         z = desired_pose.transform.translation.z
 
-        ik = self.ik_planner.compute_ik(self.joint_state, x, y, z + 0.05)
+        ik = self.ik_planner.compute_ik(self.joint_state, x, y, z + 0.05 + GRIPPER_LENGTH)
 
         self.job_queue.append([ik, 1.0, 1.0])
 
@@ -192,18 +215,123 @@ class UR7e_Movement(Node):
 
         self.execute_jobs()
 
+    
     def probe_callback(self):
-        #probes a given block
-        # TODO: not implemented yet. execute_jobs() on an empty queue finishes the command.
-        self.get_logger().warn("probe is not implemented yet")
+
+        current_pose = self.tf_buffer.lookup_transform(
+            "base_link",
+            "wrist_3_link",
+            Time(),
+            timeout=Duration(seconds=0.5)
+        )
+
+        self.probe_start_x = current_pose.transform.translation.x
+        self.probe_y = current_pose.transform.translation.y
+        self.probe_z = current_pose.transform.translation.z
+
+        self.probe_step = 0
+        self.probe_tries = 0
+        self.probe_active = True
+
+        self._start_probe_step()
 
 
-        force_msg = Float32()
-        # force_msg.data = measured_force
+    def _start_probe_step(self):
 
-        self.force_pub.publish(force_msg)
+        if self.probe_step >= 20:
+            self.valid_block = False
+            self._finish_command()
+            return
 
+        # Reset force before starting the next movement
+        self.max_force = 0
+
+        target_x = self.probe_start_x + (
+            (self.probe_step + 1) * 0.001
+        )
+
+        ik = self.ik_planner.compute_ik(
+            self.joint_state,
+            target_x,
+            self.probe_y,
+            self.probe_z
+        )
+
+        if ik is None:
+            self.probe_active = False
+            self._abort("Probe IK failed")
+            return
+
+        self.job_queue.append([ik, 0.01, 1.0])
         self.execute_jobs()
+
+
+    def _evaluate_probe_step(self):
+
+        measured_force = self.max_force
+
+        self.get_logger().info(
+            f"Probe step {self.probe_step + 1}: "
+            f"max force = {measured_force}"
+        )
+
+        if measured_force > FORCE_THRESHOLD:
+            self.get_logger().info("Block is too difficult.")
+            self.valid_block = False
+            self.probe_active = False
+            self._finish_command()
+            return
+
+        elif measured_force > NO_FORCE_THRESHOLD:
+            self.probe_tries += 1
+
+            if self.probe_tries > 2:
+                self.get_logger().info("Good block found!")
+                self.valid_block = True
+                self.probe_active = False
+                self._finish_command()
+                return
+
+        self.probe_step += 1
+
+        # Start the next 1 mm movement
+        self._start_probe_step()
+
+
+    # def probe_callback(self):
+    #     #probes a given block
+
+    #     current_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
+    #     current_x = current_pose.transform.translation.x
+    #     current_y = current_pose.transform.translation.y
+    #     current_z = current_pose.transform.translation.z
+
+    #     tries = 0
+
+    #     for i in range(20):
+    #         self.max_force = 0
+    #         ik = self.ik_planner.compute_ik(self.joint_state, current_x + ((i+1) * 0.001), current_y, current_z)
+    #         self.job_queue.append([ik, 0.01, 1.0])
+
+    #         self.command_done = False
+    #         self.execute_jobs()
+
+    #         while not self.command_done:
+    #             rclpy.spin_once(self)
+
+    #         print(f"move {i}, max force {self.max_force}")
+
+    #         if self.max_force > FORCE_THRESHOLD:
+    #             self.valid_block = False
+    #             return False
+    #         elif self.max_force > NO_FORCE_THRESHOLD:
+    #             if tries > 2:
+    #                 self.valid_block = True
+    #                 return True
+    #             tries = tries + 1
+
+    #     self.valid_block = False
+    #     return False
 
     def home_callback(self):
         #moves back to the observation/home pose
@@ -280,7 +408,7 @@ class UR7e_Movement(Node):
         if not self.job_queue:
             self.get_logger().info("All jobs completed.")
             #rclpy.shutdown()
-            # self.command_done = True
+            # self.command_done = Truee
             self._finish_command()
             return
 
@@ -360,7 +488,6 @@ class UR7e_Movement(Node):
 
         self.get_logger().info('Sending trajectory to controller...')
         send_future = self.exec_ac.send_goal_async(goal)
-        print(send_future)
         send_future.add_done_callback(self._on_goal_sent)
 
     def _on_goal_sent(self, future):
@@ -383,11 +510,17 @@ class UR7e_Movement(Node):
             return
 
         if result.error_code != FollowJointTrajectory.Result.SUCCESSFUL:
-            self._abort(f'controller error {result.error_code}: {result.error_string}')
+            self._abort(
+                f'controller error {result.error_code}: {result.error_string}'
+            )
             return
 
         self.get_logger().info('Execution complete.')
-        self.execute_jobs()  
+
+        if self.probe_active:
+            self._evaluate_probe_step()
+        else:
+            self.execute_jobs()
     
     def _finish_command(self):
         self.job_queue.clear()

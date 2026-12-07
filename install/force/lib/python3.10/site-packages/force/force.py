@@ -6,6 +6,11 @@ import rclpy
 
 from rclpy.node import Node
 from std_msgs.msg import Int32
+import time
+from websockets.sync.client import connect
+from websockets.exceptions import WebSocketException
+
+URL = "wss://inline-dans-oldest-cartoon.trycloudflare.com"
 
 
 class SerialReader(Node):
@@ -13,29 +18,10 @@ class SerialReader(Node):
     def __init__(self):
         super().__init__('serial_reader')
 
-        # Parameters
-        self.declare_parameter('port', '/dev/tty54')
-        self.declare_parameter('baudrate', 115200)
         self.declare_parameter('topic', '/force')
 
-        port = self.get_parameter('port').value
-        baudrate = self.get_parameter('baudrate').value
         topic = self.get_parameter('topic').value
 
-        # Serial connection
-        try:
-            self.ser = serial.Serial(
-                port=port,
-                baudrate=baudrate,
-                timeout=0.1
-            )
-            self.get_logger().info(
-                f'Connected to ESP32 on {port} at {baudrate} baud'
-            )
-
-        except serial.SerialException as e:
-            self.get_logger().error(f'Serial connection failed: {e}')
-            raise
 
         # ROS 2 publisher
         self.publisher = self.create_publisher(
@@ -48,42 +34,31 @@ class SerialReader(Node):
         self.timer = self.create_timer(0.01, self.read_serial)
 
     def read_serial(self):
-
-        if not self.ser.is_open:
-            return
-
         try:
-            # Read one line from ESP32
-            line = self.ser.readline().decode(
-                'utf-8',
-                errors='ignore'
-            ).strip()
+            while True:
+                try:
+                    print("Connecting...", flush=True)
 
-            if not line:
-                return
+                    with connect(URL) as ws:
+                        print("Connected!", flush=True)
 
-            # Convert received data to integer
-            value = int(line)
+                        while True:
+                            msg = Int32()
+                            msg.data = int(ws.recv())
+                            print(msg.data, flush=True)
+                            self.publisher.publish(msg)
 
-            # Publish ROS message
-            msg = Int32()
-            msg.data = value
+                except (WebSocketException, OSError, TimeoutError) as e:
+                    print(f"Connection lost: {e}")
+                    print("Reconnecting in 1 second...")
+                    time.sleep(1)
 
-            self.publisher.publish(msg)
-
-            self.get_logger().info(f'Published: {value}')
-
-        except ValueError:
-            self.get_logger().warning(
-                f'Invalid integer received: {line}'
-            )
-
-        except serial.SerialException as e:
-            self.get_logger().error(f'Serial read error: {e}')
+        except KeyboardInterrupt:
+            print("\nClient stopped.")
 
     def destroy_node(self):
-        if self.ser.is_open:
-            self.ser.close()
+        # if self.ser.is_open:
+        #     self.ser.close()
         super().destroy_node()
 
 

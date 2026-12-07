@@ -117,6 +117,11 @@ pub struct Command_Response {
     #[allow(missing_docs)]
     pub done: bool,
 
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub valid_block: bool,
+
 }
 
 

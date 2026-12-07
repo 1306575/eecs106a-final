@@ -320,6 +320,11 @@ static bool _Command_Response__cdr_serialize(
     cdr << (ros_message->done ? true : false);
   }
 
+  // Field name: valid_block
+  {
+    cdr << (ros_message->valid_block ? true : false);
+  }
+
   return true;
 }
 
@@ -337,6 +342,13 @@ static bool _Command_Response__cdr_deserialize(
     uint8_t tmp;
     cdr >> tmp;
     ros_message->done = tmp ? true : false;
+  }
+
+  // Field name: valid_block
+  {
+    uint8_t tmp;
+    cdr >> tmp;
+    ros_message->valid_block = tmp ? true : false;
   }
 
   return true;
@@ -359,6 +371,12 @@ size_t get_serialized_size_command_msgs__srv__Command_Response(
   // field.name done
   {
     size_t item_size = sizeof(ros_message->done);
+    current_alignment += item_size +
+      eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
+  }
+  // field.name valid_block
+  {
+    size_t item_size = sizeof(ros_message->valid_block);
     current_alignment += item_size +
       eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
   }
@@ -398,6 +416,13 @@ size_t max_serialized_size_command_msgs__srv__Command_Response(
     last_member_size = array_size * sizeof(uint8_t);
     current_alignment += array_size * sizeof(uint8_t);
   }
+  // member: valid_block
+  {
+    size_t array_size = 1;
+
+    last_member_size = array_size * sizeof(uint8_t);
+    current_alignment += array_size * sizeof(uint8_t);
+  }
 
   size_t ret_val = current_alignment - initial_alignment;
   if (is_plain) {
@@ -407,7 +432,7 @@ size_t max_serialized_size_command_msgs__srv__Command_Response(
     using DataType = command_msgs__srv__Command_Response;
     is_plain =
       (
-      offsetof(DataType, done) +
+      offsetof(DataType, valid_block) +
       last_member_size
       ) == ret_val;
   }

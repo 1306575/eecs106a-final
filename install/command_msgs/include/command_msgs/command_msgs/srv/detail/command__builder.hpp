@@ -95,16 +95,32 @@ namespace srv
 namespace builder
 {
 
+class Init_Command_Response_valid_block
+{
+public:
+  explicit Init_Command_Response_valid_block(::command_msgs::srv::Command_Response & msg)
+  : msg_(msg)
+  {}
+  ::command_msgs::srv::Command_Response valid_block(::command_msgs::srv::Command_Response::_valid_block_type arg)
+  {
+    msg_.valid_block = std::move(arg);
+    return std::move(msg_);
+  }
+
+private:
+  ::command_msgs::srv::Command_Response msg_;
+};
+
 class Init_Command_Response_done
 {
 public:
   Init_Command_Response_done()
   : msg_(::rosidl_runtime_cpp::MessageInitialization::SKIP)
   {}
-  ::command_msgs::srv::Command_Response done(::command_msgs::srv::Command_Response::_done_type arg)
+  Init_Command_Response_valid_block done(::command_msgs::srv::Command_Response::_done_type arg)
   {
     msg_.done = std::move(arg);
-    return std::move(msg_);
+    return Init_Command_Response_valid_block(msg_);
   }
 
 private:

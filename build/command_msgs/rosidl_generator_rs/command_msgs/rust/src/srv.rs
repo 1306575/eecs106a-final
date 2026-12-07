@@ -80,6 +80,11 @@ pub struct Command_Response {
     #[allow(missing_docs)]
     pub done: bool,
 
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub valid_block: bool,
+
 }
 
 
@@ -97,9 +102,11 @@ impl rosidl_runtime_rs::Message for Command_Response {
     match msg_cow {
       std::borrow::Cow::Owned(msg) => std::borrow::Cow::Owned(Self::RmwMsg {
         done: msg.done,
+        valid_block: msg.valid_block,
       }),
       std::borrow::Cow::Borrowed(msg) => std::borrow::Cow::Owned(Self::RmwMsg {
       done: msg.done,
+      valid_block: msg.valid_block,
       })
     }
   }
@@ -107,6 +114,7 @@ impl rosidl_runtime_rs::Message for Command_Response {
   fn from_rmw_message(msg: Self::RmwMsg) -> Self {
     Self {
       done: msg.done,
+      valid_block: msg.valid_block,
     }
   }
 }
