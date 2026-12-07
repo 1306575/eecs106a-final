@@ -215,8 +215,8 @@ def main(args=None):
     # print("All commands completed!")
 
     # stop the sequence at the first step that fails
-    for cmd in ["probe"]:
-        if not node.send_command_and_wait(cmd, 4, 2):
+    for cmd in ["goto", "probe", "push"]:
+        if not node.send_command_and_wait(cmd, 6, 2):
             print(f"Stopped: {cmd} failed")
             break
     else:

@@ -18,6 +18,7 @@ from tf2_ros import Buffer, TransformListener
 from scipy.spatial.transform import Rotation as R
 from std_msgs.msg import Int32
 from command_msgs.srv import Command
+from action_msgs.msg import GoalStatus
 import numpy as np
 # import time
 
@@ -28,7 +29,8 @@ TAPE_SETTLE_SEC = 1.0  # wait this long after getting back to the start pose bef
 
 # How far below wrist_3_link the fingertips are. Measure this on your gripper!
 # The IK targets are for wrist_3_link, so add this to where you want the fingertips to be.
-GRIPPER_LENGTH = 0.185 - 0.015
+GRIPPER_LENGTH = 0.185 - 0.02
+
 Y_OFFSET = 0.0
 PRE_GRASP_CLEARANCE = 0.1  # how far above the cube the fingertips start
 TABLE_CLEARANCE = 0.01  # never bring the fingertips (or the held cube) closer than this to the table
@@ -39,7 +41,7 @@ BLOCK_LENGTH = 0.119
 PULL_FROM = 0.11
 PULL_AMT = 0.1
 PUSHER_LENGTH = 0.16375
-PUSH = BLOCK_LENGTH + 0.02
+PUSH = BLOCK_LENGTH + 0.025
 
 FORCE_THRESHOLD = 200000
 NO_FORCE_THRESHOLD = 115000
@@ -90,10 +92,19 @@ class UR7e_Movement(Node):
         self.block_level = None
         self.block_index = None
 
+        # self.probe_active = False
+        # self.probe_step = 0
+        # self.probe_tries = 0
+        # self.probe_start_x = None
+
+        self.probe_start_joints = None
+        self.probe_returning_home = False
+        self.probe_result_message = ""
+
         self.probe_active = False
-        self.probe_step = 0
-        self.probe_tries = 0
-        self.probe_start_x = None
+        self.probe_overforce = False
+        self.probe_force_seen = False
+        self.active_goal_handle = None
         
         self.joint_state = None
         self.start_joints = None  # where you free drove the robot to, recorded on startup
@@ -107,10 +118,28 @@ class UR7e_Movement(Node):
 
     def force_callback(self, msg):
         self.current_force = msg.data
-        print(self.current_force)
 
         if msg.data > self.max_force:
             self.max_force = msg.data
+
+        if not self.probe_active:
+            return
+
+        # Record whether we encountered resistance
+        if msg.data > NO_FORCE_THRESHOLD:
+            self.probe_force_seen = True
+
+        # Cancel immediately if force is too high
+        if msg.data > FORCE_THRESHOLD:
+            if not self.probe_overforce:
+                self.get_logger().warn(
+                    f"Force threshold exceeded: {msg.data}. Cancelling probe!"
+                )
+
+                self.probe_overforce = True
+
+                if self.active_goal_handle is not None:
+                    self.active_goal_handle.cancel_goal_async()
         
     def status_callback(self, request, response):
         response.success = self.command_done
@@ -215,8 +244,9 @@ class UR7e_Movement(Node):
 
         self.execute_jobs()
 
-    
     def probe_callback(self):
+        self.probe_start_joints = copy.deepcopy(self.joint_state)
+
 
         current_pose = self.tf_buffer.lookup_transform(
             "base_link",
@@ -225,36 +255,25 @@ class UR7e_Movement(Node):
             timeout=Duration(seconds=0.5)
         )
 
-        self.probe_start_x = current_pose.transform.translation.x
-        self.probe_y = current_pose.transform.translation.y
-        self.probe_z = current_pose.transform.translation.z
+        current_x = current_pose.transform.translation.x
+        current_y = current_pose.transform.translation.y
+        current_z = current_pose.transform.translation.z
 
-        self.probe_step = 0
-        self.probe_tries = 0
-        self.probe_active = True
-
-        self._start_probe_step()
-
-
-    def _start_probe_step(self):
-
-        if self.probe_step >= 20:
-            self.valid_block = False
-            self._finish_command()
-            return
-
-        # Reset force before starting the next movement
+        # Reset probe state
         self.max_force = 0
+        self.probe_force_seen = False
+        self.probe_overforce = False
+        self.probe_active = True
+        self.active_goal_handle = None
 
-        target_x = self.probe_start_x + (
-            (self.probe_step + 1) * 0.001
-        )
+        # Plan a continuous 20 mm push
+        target_x = current_x + 0.020
 
         ik = self.ik_planner.compute_ik(
             self.joint_state,
             target_x,
-            self.probe_y,
-            self.probe_z
+            current_y,
+            current_z
         )
 
         if ik is None:
@@ -262,40 +281,105 @@ class UR7e_Movement(Node):
             self._abort("Probe IK failed")
             return
 
+        self.get_logger().info("Starting 20 mm probe...")
+
         self.job_queue.append([ik, 0.01, 1.0])
         self.execute_jobs()
 
+    def return_home_after_probe(self, valid, message):
+        self.valid_block = valid
+        self.probe_active = False
+        self.probe_overforce = False
+        self.probe_returning_home = True
+        self.probe_result_message = message
 
-    def _evaluate_probe_step(self):
+        self.get_logger().info(message)
+        self.get_logger().info("Returning to probe starting position...")
 
-        measured_force = self.max_force
+        self.job_queue.clear()
+        self.job_queue.append([self.probe_start_joints, 1.0, 1.0])
+        self.execute_jobs()
+    
+    # def probe_callback(self):
 
-        self.get_logger().info(
-            f"Probe step {self.probe_step + 1}: "
-            f"max force = {measured_force}"
-        )
+    #     current_pose = self.tf_buffer.lookup_transform(
+    #         "base_link",
+    #         "wrist_3_link",
+    #         Time(),
+    #         timeout=Duration(seconds=0.5)
+    #     )
 
-        if measured_force > FORCE_THRESHOLD:
-            self.get_logger().info("Block is too difficult.")
-            self.valid_block = False
-            self.probe_active = False
-            self._finish_command()
-            return
+    #     self.probe_start_x = current_pose.transform.translation.x
+    #     self.probe_y = current_pose.transform.translation.y
+    #     self.probe_z = current_pose.transform.translation.z
 
-        elif measured_force > NO_FORCE_THRESHOLD:
-            self.probe_tries += 1
+    #     self.probe_step = 0
+    #     self.probe_tries = 0
+    #     self.probe_active = True
 
-            if self.probe_tries > 2:
-                self.get_logger().info("Good block found!")
-                self.valid_block = True
-                self.probe_active = False
-                self._finish_command()
-                return
+    #     self._start_probe_step()
 
-        self.probe_step += 1
 
-        # Start the next 1 mm movement
-        self._start_probe_step()
+    # def _start_probe_step(self):
+
+    #     if self.probe_step >= 20:
+    #         self.valid_block = False
+    #         self._finish_command()
+    #         return
+
+    #     # Reset force before starting the next movement
+    #     self.max_force = 0
+
+    #     target_x = self.probe_start_x + (
+    #         (self.probe_step + 1) * 0.001
+    #     )
+
+    #     ik = self.ik_planner.compute_ik(
+    #         self.joint_state,
+    #         target_x,
+    #         self.probe_y,
+    #         self.probe_z
+    #     )
+
+    #     if ik is None:
+    #         self.probe_active = False
+    #         self._abort("Probe IK failed")
+    #         return
+
+    #     self.job_queue.append([ik, 0.01, 1.0])
+    #     self.execute_jobs()
+
+
+    # def _evaluate_probe_step(self):
+
+    #     measured_force = self.max_force
+
+    #     self.get_logger().info(
+    #         f"Probe step {self.probe_step + 1}: "
+    #         f"max force = {measured_force}"
+    #     )
+
+    #     if measured_force > FORCE_THRESHOLD:
+    #         self.get_logger().info("Block is too difficult.")
+    #         self.valid_block = False
+    #         self.probe_active = False
+    #         self._finish_command()
+    #         return
+
+    #     elif measured_force > NO_FORCE_THRESHOLD:
+    #         self.probe_tries += 1
+
+    #         if self.probe_tries > 2:
+    #             self.get_logger().info("Good block found!")
+    #             self.valid_block = True
+    #             self.probe_active = False
+    #             self._finish_command()
+    #             return
+
+    #     self.probe_step += 1
+
+    #     # Start the next 1 mm movement
+    #     self._start_probe_step()
 
 
     # def probe_callback(self):
@@ -498,34 +582,108 @@ class UR7e_Movement(Node):
             # rclpy.shutdown()
             return
 
+        self.active_goal_handle = goal_handle
+
+        # Handle case where force threshold was crossed
+        # before the goal handle became available
+        if self.probe_overforce:
+            goal_handle.cancel_goal_async()
+
         self.get_logger().info('Executing...')
         result_future = goal_handle.get_result_async()
         result_future.add_done_callback(self._on_exec_done)
 
+    # def _on_exec_done(self, future):
+    #     try:
+    #         result = future.result().result
+
+    #     except Exception as e:
+    #         self._abort(f'execution failed: {e}')
+    #         return
+
+    #     if result.error_code != FollowJointTrajectory.Result.SUCCESSFUL:
+    #         self._abort(
+    #             f'controller error {result.error_code}: {result.error_string}'
+    #         )
+    #         return
+
+    #     self.get_logger().info('Execution complete.')
+
+    #     if self.probe_active:
+    #         self._evaluate_probe_step()
+    #     else:
+    #         self.execute_jobs()
+
+    
     def _on_exec_done(self, future):
+
         try:
-            result = future.result().result
+            response = future.result()
+            result = response.result
+            status = response.status
+
         except Exception as e:
             self._abort(f'execution failed: {e}')
             return
 
-        if result.error_code != FollowJointTrajectory.Result.SUCCESSFUL:
-            self._abort(
-                f'controller error {result.error_code}: {result.error_string}'
+        self.active_goal_handle = None
+
+        # Case 1: Probe was cancelled due to excessive force
+        if self.probe_active and self.probe_overforce:
+            self.get_logger().warn("Probe cancelled: excessive force!")
+
+            self.return_home_after_probe(
+                False,
+                "Probe invalid: excessive force"
             )
             return
 
-        self.get_logger().info('Execution complete.')
+        # Case 2: Unexpected trajectory failure
+        if status != GoalStatus.STATUS_SUCCEEDED:
+            self._abort(f"Trajectory failed. Status: {status}")
+            return
 
+        if result.error_code != FollowJointTrajectory.Result.SUCCESSFUL:
+            self._abort(
+                f'Controller error {result.error_code}: {result.error_string}'
+            )
+            return
+
+        self.get_logger().info("Execution complete.")
+
+        # Case 3: Probe trajectory completed successfully
         if self.probe_active:
-            self._evaluate_probe_step()
-        else:
-            self.execute_jobs()
-    
-    def _finish_command(self):
+
+            if self.probe_force_seen:
+                self.return_home_after_probe(
+                    True,
+                    "Good block found!"
+                )
+            else:
+                self.return_home_after_probe(
+                    False,
+                    "Block invalid: insufficient resistance"
+                )
+
+            return
+
+        # Case 4: Return-home trajectory completed
+        if self.probe_returning_home:
+            self.probe_returning_home = False
+
+            self.get_logger().info("Returned to starting position.")
+
+            self._finish_command(self.probe_result_message)
+            return
+
+        # Normal trajectory execution
+        self.execute_jobs()
+
+
+    def _finish_command(self, message="Done"):
         self.job_queue.clear()
         self.command_done = True
-        self.status_msg = "Done"
+        self.status_msg = message
 
     def _abort(self, reason):
         self.get_logger().error(f"Aborting command: {reason}")

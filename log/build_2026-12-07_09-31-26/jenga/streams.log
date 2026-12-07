@@ -1,0 +1,23 @@
+[1.715s] Invoking command in '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/jenga': PYTHONPATH=/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/jenga/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/jenga/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../build/jenga build --build-base /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/jenga/build install --record /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/jenga/install.log --install-scripts $base/lib/jenga --single-version-externally-managed install_data
+[1.986s] running egg_info
+[1.987s] writing ../build/jenga/jenga.egg-info/PKG-INFO
+[1.991s] writing dependency_links to ../build/jenga/jenga.egg-info/dependency_links.txt
+[1.995s] writing entry points to ../build/jenga/jenga.egg-info/entry_points.txt
+[1.998s] writing requirements to ../build/jenga/jenga.egg-info/requires.txt
+[2.001s] writing top-level names to ../build/jenga/jenga.egg-info/top_level.txt
+[2.011s] reading manifest file '../build/jenga/jenga.egg-info/SOURCES.txt'
+[2.018s] writing manifest file '../build/jenga/jenga.egg-info/SOURCES.txt'
+[2.019s] running build
+[2.025s] running build_py
+[2.027s] running install
+[2.028s] running install_lib
+[2.036s] running install_data
+[2.036s] running install_egg_info
+[2.038s] removing '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/jenga/lib/python3.10/site-packages/jenga-0.0.0-py3.10.egg-info' (and everything under it)
+[2.039s] Copying ../build/jenga/jenga.egg-info to /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/jenga/lib/python3.10/site-packages/jenga-0.0.0-py3.10.egg-info
+[2.079s] running install_scripts
+[2.099s] Installing JointTrajectory script to /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/jenga/lib/jenga
+[2.103s] Installing main script to /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/jenga/lib/jenga
+[2.106s] Installing tf script to /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/jenga/lib/jenga
+[2.110s] writing list of installed files to '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/jenga/install.log'
+[2.371s] Invoked command in '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/jenga' returned '0': PYTHONPATH=/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/jenga/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/jenga/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../build/jenga build --build-base /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/jenga/build install --record /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/jenga/install.log --install-scripts $base/lib/jenga --single-version-externally-managed install_data

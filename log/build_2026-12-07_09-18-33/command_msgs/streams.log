@@ -1,0 +1,162 @@
+[0.172s] Invoking command in '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/command_msgs': CMAKE_PREFIX_PATH=/home/ff/ee106a/robot_workspaces/ur/install/ur7e_utils:/opt/ros/humble /usr/bin/cmake --build /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/command_msgs -- -j32 -l32
+[2.856s] [  6%] Built target command_msgs__rs
+[2.859s] [  6%] Built target command_msgs__cpp
+[2.863s] [ 15%] Built target command_msgs__rosidl_generator_c
+[2.869s] [ 15%] Built target ament_cmake_python_copy_command_msgs
+[2.870s] [ 53%] Built target command_msgs__rosidl_typesupport_c
+[2.870s] [ 56%] Built target command_msgs__rosidl_typesupport_introspection_c
+[2.873s] [ 62%] Built target command_msgs__rosidl_typesupport_cpp
+[2.874s] [ 71%] Built target command_msgs__rosidl_typesupport_fastrtps_cpp
+[2.874s] [ 68%] Built target command_msgs__rosidl_typesupport_introspection_cpp
+[2.875s] [ 71%] Built target command_msgs__rosidl_typesupport_fastrtps_c
+[2.877s] [ 71%] Built target command_msgs
+[2.878s] [ 75%] Built target command_msgs__py
+[2.878s] [ 81%] Built target command_msgs__rosidl_generator_py
+[2.879s] [100%] Built target command_msgs__rosidl_typesupport_introspection_c__pyext
+[2.881s] [100%] Built target command_msgs__rosidl_typesupport_c__pyext
+[2.882s] [100%] Built target command_msgs__rosidl_typesupport_fastrtps_c__pyext
+[2.882s] running egg_info
+[2.887s] writing command_msgs.egg-info/PKG-INFO
+[2.887s] writing dependency_links to command_msgs.egg-info/dependency_links.txt
+[2.893s] writing top-level names to command_msgs.egg-info/top_level.txt
+[2.894s] reading manifest file 'command_msgs.egg-info/SOURCES.txt'
+[2.895s] writing manifest file 'command_msgs.egg-info/SOURCES.txt'
+[2.898s] [100%] Built target ament_cmake_python_build_command_msgs_egg
+[2.909s] Invoked command in '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/command_msgs' returned '0': CMAKE_PREFIX_PATH=/home/ff/ee106a/robot_workspaces/ur/install/ur7e_utils:/opt/ros/humble /usr/bin/cmake --build /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/command_msgs -- -j32 -l32
+[2.947s] Invoking command in '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/command_msgs': CMAKE_PREFIX_PATH=/home/ff/ee106a/robot_workspaces/ur/install/ur7e_utils:/opt/ros/humble /usr/bin/cmake --install /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/command_msgs
+[2.958s] -- Install configuration: ""
+[2.962s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/ament_index/resource_index/rosidl_interfaces/command_msgs
+[2.962s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs
+[2.964s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv
+[2.966s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/command.h
+[2.970s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail
+[2.971s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail/command__functions.c
+[2.972s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail/command__struct.h
+[2.975s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail/command__type_support.h
+[2.976s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail/command__functions.h
+[2.976s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/msg
+[2.976s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/msg/rosidl_generator_c__visibility_control.h
+[2.979s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/environment/library_path.sh
+[2.980s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/environment/library_path.dsv
+[2.982s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/lib/libcommand_msgs__rosidl_generator_c.so
+[2.985s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs
+[2.987s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/msg
+[2.990s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/msg/rosidl_typesupport_fastrtps_c__visibility_control.h
+[2.994s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv
+[2.995s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail
+[2.995s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail/command__rosidl_typesupport_fastrtps_c.h
+[2.996s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/lib/libcommand_msgs__rosidl_typesupport_fastrtps_c.so
+[2.999s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs
+[3.000s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv
+[3.004s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail
+[3.007s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail/command__builder.hpp
+[3.008s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail/command__traits.hpp
+[3.012s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail/command__type_support.hpp
+[3.013s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail/command__struct.hpp
+[3.016s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/command.hpp
+[3.020s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/msg
+[3.024s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/msg/rosidl_generator_cpp__visibility_control.hpp
+[3.028s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs
+[3.029s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv
+[3.033s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail
+[3.034s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail/command__rosidl_typesupport_fastrtps_cpp.hpp
+[3.034s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail/dds_fastrtps
+[3.034s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/msg
+[3.034s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/msg/rosidl_typesupport_fastrtps_cpp__visibility_control.h
+[3.034s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/lib/libcommand_msgs__rosidl_typesupport_fastrtps_cpp.so
+[3.034s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs
+[3.034s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/msg
+[3.034s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/msg/rosidl_typesupport_introspection_c__visibility_control.h
+[3.037s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv
+[3.037s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail
+[3.037s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail/command__type_support.c
+[3.038s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail/command__rosidl_typesupport_introspection_c.h
+[3.042s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/lib/libcommand_msgs__rosidl_typesupport_introspection_c.so
+[3.048s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/lib/libcommand_msgs__rosidl_typesupport_c.so
+[3.051s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs
+[3.054s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv
+[3.055s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail
+[3.056s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail/command__type_support.cpp
+[3.056s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/include/command_msgs/command_msgs/srv/detail/command__rosidl_typesupport_introspection_cpp.hpp
+[3.060s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/lib/libcommand_msgs__rosidl_typesupport_introspection_cpp.so
+[3.064s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/lib/libcommand_msgs__rosidl_typesupport_cpp.so
+[3.068s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/environment/pythonpath.sh
+[3.069s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/environment/pythonpath.dsv
+[3.072s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs-0.0.0-py3.10.egg-info
+[3.075s] -- Installing: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs-0.0.0-py3.10.egg-info/PKG-INFO
+[3.145s] -- Installing: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs-0.0.0-py3.10.egg-info/dependency_links.txt
+[3.152s] -- Installing: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs-0.0.0-py3.10.egg-info/top_level.txt
+[3.161s] -- Installing: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs-0.0.0-py3.10.egg-info/SOURCES.txt
+[3.171s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs
+[3.174s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/_command_msgs_s.ep.rosidl_typesupport_fastrtps_c.c
+[3.175s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/command_msgs_s__rosidl_typesupport_fastrtps_c.cpython-310-x86_64-linux-gnu.so
+[3.177s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/_command_msgs_s.ep.rosidl_typesupport_introspection_c.c
+[3.177s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/srv
+[3.179s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/srv/_command_s.c
+[3.182s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/srv/_command.py
+[3.183s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/srv/__init__.py
+[3.183s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/command_msgs_s__rosidl_typesupport_introspection_c.cpython-310-x86_64-linux-gnu.so
+[3.186s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/libcommand_msgs__rosidl_generator_py.so
+[3.187s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/__init__.py
+[3.188s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/command_msgs_s__rosidl_typesupport_c.cpython-310-x86_64-linux-gnu.so
+[3.191s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/_command_msgs_s.ep.rosidl_typesupport_c.c
+[3.424s] Listing '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs'...
+[3.426s] Listing '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/srv'...
+[3.432s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/command_msgs_s__rosidl_typesupport_fastrtps_c.cpython-310-x86_64-linux-gnu.so
+[3.438s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/command_msgs_s__rosidl_typesupport_introspection_c.cpython-310-x86_64-linux-gnu.so
+[3.443s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages/command_msgs/command_msgs_s__rosidl_typesupport_c.cpython-310-x86_64-linux-gnu.so
+[3.449s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/lib/libcommand_msgs__rosidl_generator_py.so
+[3.453s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/ament_index/resource_index/rust_packages/command_msgs
+[3.456s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/rust
+[3.459s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/rust/build.rs
+[3.460s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/rust/Cargo.toml
+[3.462s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/rust/src
+[3.462s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/rust/src/srv.rs
+[3.465s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/rust/src/srv
+[3.465s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/rust/src/srv/rmw.rs
+[3.469s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/rust/src/lib.rs
+[3.470s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/srv/Command.idl
+[3.475s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/srv/Command.srv
+[3.476s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/srv/Command_Request.msg
+[3.476s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/srv/Command_Response.msg
+[3.478s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/ament_index/resource_index/package_run_dependencies/command_msgs
+[3.480s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/ament_index/resource_index/parent_prefix_path/command_msgs
+[3.483s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/environment/ament_prefix_path.sh
+[3.483s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/environment/ament_prefix_path.dsv
+[3.483s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/environment/path.sh
+[3.484s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/environment/path.dsv
+[3.484s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/local_setup.bash
+[3.488s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/local_setup.sh
+[3.488s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/local_setup.zsh
+[3.489s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/local_setup.dsv
+[3.494s] -- Installing: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/package.dsv
+[3.502s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/ament_index/resource_index/packages/command_msgs
+[3.506s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/export_command_msgs__rosidl_generator_cExport.cmake
+[3.511s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/export_command_msgs__rosidl_generator_cExport-noconfig.cmake
+[3.513s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/export_command_msgs__rosidl_typesupport_fastrtps_cExport.cmake
+[3.514s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/export_command_msgs__rosidl_typesupport_fastrtps_cExport-noconfig.cmake
+[3.518s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/export_command_msgs__rosidl_generator_cppExport.cmake
+[3.521s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/export_command_msgs__rosidl_typesupport_fastrtps_cppExport.cmake
+[3.522s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/export_command_msgs__rosidl_typesupport_fastrtps_cppExport-noconfig.cmake
+[3.526s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/command_msgs__rosidl_typesupport_introspection_cExport.cmake
+[3.530s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/command_msgs__rosidl_typesupport_introspection_cExport-noconfig.cmake
+[3.535s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/command_msgs__rosidl_typesupport_cExport.cmake
+[3.536s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/command_msgs__rosidl_typesupport_cExport-noconfig.cmake
+[3.537s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/command_msgs__rosidl_typesupport_introspection_cppExport.cmake
+[3.539s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/command_msgs__rosidl_typesupport_introspection_cppExport-noconfig.cmake
+[3.543s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/command_msgs__rosidl_typesupport_cppExport.cmake
+[3.544s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/command_msgs__rosidl_typesupport_cppExport-noconfig.cmake
+[3.548s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/export_command_msgs__rosidl_generator_pyExport.cmake
+[3.549s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/export_command_msgs__rosidl_generator_pyExport-noconfig.cmake
+[3.552s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/rosidl_cmake-extras.cmake
+[3.554s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/ament_cmake_export_dependencies-extras.cmake
+[3.554s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/ament_cmake_export_include_directories-extras.cmake
+[3.555s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/ament_cmake_export_libraries-extras.cmake
+[3.555s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/ament_cmake_export_targets-extras.cmake
+[3.555s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/rosidl_cmake_export_typesupport_targets-extras.cmake
+[3.556s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/rosidl_cmake_export_typesupport_libraries-extras.cmake
+[3.557s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/rosidl_cmake_aggregate_target-extras.cmake
+[3.561s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/command_msgsConfig.cmake
+[3.561s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/cmake/command_msgsConfig-version.cmake
+[3.562s] -- Up-to-date: /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/share/command_msgs/package.xml
+[3.569s] Invoked command in '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/command_msgs' returned '0': CMAKE_PREFIX_PATH=/home/ff/ee106a/robot_workspaces/ur/install/ur7e_utils:/opt/ros/humble /usr/bin/cmake --install /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/command_msgs
