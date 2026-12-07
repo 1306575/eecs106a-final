@@ -36,10 +36,17 @@ PULL_AMT = 0.1
 
 FORCE_THRESHOLD = 200000  # Placeholder: calibrate experimentally
 
+GOOD_BLOCK_MSG = "Good block found!"
+
 
 class Command_Node(Node):
     def __init__(self):
         super().__init__('command')
+
+        # Run-time parameters
+        self.declare_parameter('commands', ['goto', 'probe', 'push'])
+        self.declare_parameter('level', 6)
+        self.declare_parameter('index', 2)
 
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
@@ -55,6 +62,7 @@ class Command_Node(Node):
         self.request = Command.Request()
 
         self.measured_force = None
+        self.last_status_msg = ""
 
         self.force_sub = self.create_subscription(
             Float32,
@@ -110,10 +118,22 @@ class Command_Node(Node):
                 self.get_logger().error("Failed to get movement status")
                 return False
 
+            # if status_response.success:
+            #     self.last_status_msg = status_response.message
+            #     # self.get_logger().info(f"{command_type} completed!")
+            #     if status_response.message.startswith("Failed"):
+            #         self.get_logger().error(f"{command_type} {status_response.message}")
+            #         return False
+            #     self.get_logger().info(f"{command_type} completed!")
+            #     return True
+
             if status_response.success:
-                # self.get_logger().info(f"{command_type} completed!")
+                self.last_status_msg = status_response.message
                 if status_response.message.startswith("Failed"):
                     self.get_logger().error(f"{command_type} {status_response.message}")
+                    return False
+                if command_type == "probe" and status_response.message != GOOD_BLOCK_MSG:
+                    self.get_logger().warn(f"probe: {status_response.message}")
                     return False
                 self.get_logger().info(f"{command_type} completed!")
                 return True
@@ -123,21 +143,7 @@ class Command_Node(Node):
             # rclpy.spin_once(self, timeout_sec=0.1)
 
         return False
-    def execute_and_wait(self, command, level, index):
-        """Send a command and wait until the movement node finishes."""
-
-        self.send_request(command, level, index)
-
-        while rclpy.ok():
-
-            status = self.get_status()
-
-            if status.done:
-                return status
-
-            rclpy.spin_once(self, timeout_sec=0.1)
-
-        return None
+   
 
     def evaluate_probe(self, measured_force):
         """Determine whether a block is worth pushing."""
@@ -153,16 +159,16 @@ class Command_Node(Node):
 
         # Candidate blocks to investigate
         candidates = [
-            (3, 1),
-            (3, 2),
-            (3, 3),
             (4, 1),
             (4, 2),
             (4, 3),
+            (6, 1),
+            (6, 2),
+            (6, 3),
         ]
 
         # Start at home
-        self.execute_and_wait("home", 0, 0)
+        #self.execute_and_wait("home", 0, 0)
 
         for level, index in candidates:
 
@@ -171,10 +177,10 @@ class Command_Node(Node):
             )
 
             # Move to candidate
-            self.execute_and_wait("goto", level, index)
+            self.send_command_and_wait("goto", level, index)
 
             # Probe candidate
-            probe_result = self.execute_and_wait(
+            probe_result = self.send_command_and_wait(
                 "probe", level, index
             )
 
@@ -184,13 +190,13 @@ class Command_Node(Node):
 
 
             # Evaluate block
-            if probe_result.valid_block:
+            if probe_result:
 
                 # Push block
-                self.execute_and_wait("push", level, index)
+                self.send_command_and_wait("push", level, index)
 
                 # Return home
-                self.execute_and_wait("home", 0, 0)
+                #self.execute_and_wait("home", 0, 0)
 
                 self.get_logger().info(
                     "Successfully pushed a block. Finished!"
@@ -198,7 +204,7 @@ class Command_Node(Node):
                 return
 
         self.get_logger().warn("No suitable blocks found.")
-        self.execute_and_wait("home", 0, 0)
+        #self.execute_and_wait("home", 0, 0)
 
 
 def main(args=None):
@@ -214,13 +220,20 @@ def main(args=None):
 
     # print("All commands completed!")
 
-    # stop the sequence at the first step that fails
-    for cmd in ["goto", "probe", "push"]:
-        if not node.send_command_and_wait(cmd, 6, 2):
-            print(f"Stopped: {cmd} failed")
-            break
-    else:
-        print("All commands completed!")
+    # commands = list(node.get_parameter('commands').value)
+    # level = node.get_parameter('level').value
+    # index = node.get_parameter('index').value
+    # node.get_logger().info(f"Running {commands} on level {level}, index {index}")
+    # # stop the sequence at the first step that fails
+    # for cmd in commands:
+    #     if not node.send_command_and_wait(cmd, level, index):
+    #         print(f"Stopped: {cmd} failed")
+    #         break
+    # else:
+    #     print("All commands completed!")
+    
+    node.run_autonomous()
+    
     node.destroy_node()
     rclpy.shutdown()
 

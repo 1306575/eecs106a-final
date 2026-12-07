@@ -201,11 +201,11 @@ class UR7e_Movement(Node):
 
     def go_to_callback(self, block_level, block_index):
         #moves to the "action position" for a given block
+        if self.tower_pos is None:
+            tower_pose = self.tf_buffer.lookup_transform("base_link", "jenga", Time(), timeout=Duration(seconds=0.5))
+            self.tower_pos = tower_pose.transform.translation
+            self.tower_rot = tower_pose.transform.rotation
 
-        tower_pose = self.tf_buffer.lookup_transform("base_link", "jenga", Time(), timeout=Duration(seconds=0.5))
-        
-        self.tower_pos = tower_pose.transform.translation
-        self.tower_rot = tower_pose.transform.rotation
         self.block_level = block_level
         self.block_index = block_index
         # /cube_pose is the middle of the cube, and /cube_height is how tall it is
@@ -250,7 +250,7 @@ class UR7e_Movement(Node):
 
         #push
         push_ik = self.ik_planner.compute_ik(self.joint_state, current_x + self.push_distance, current_y, current_z)
-        self.job_queue.append([push_ik, 0.05, 1.0])
+        self.job_queue.append([push_ik, 0.1, 1.0])
 
         #pull_out
         return_ik = self.ik_planner.compute_ik(self.joint_state, current_x, current_y, current_z)
@@ -280,8 +280,8 @@ class UR7e_Movement(Node):
         self.probe_active = True
         self.active_goal_handle = None
 
-        # Plan a continuous 20 mm push
-        target_x = current_x + 0.020
+        # Plan a continuous 50 mm push
+        target_x = current_x + 0.050
 
         ik = self.ik_planner.compute_ik(
             self.joint_state,
@@ -297,7 +297,7 @@ class UR7e_Movement(Node):
 
         self.get_logger().info("Starting 20 mm probe...")
 
-        self.job_queue.append([ik, 0.01, 1.0])
+        self.job_queue.append([ik, 0.1, 1.0])
         self.execute_jobs()
 
     def return_home_after_probe(self, valid, message):
@@ -491,7 +491,7 @@ class UR7e_Movement(Node):
         #Pull the block out
         pull_x = block_x - PULL_AMT
         post_grasp_ik = self.ik_planner.compute_ik(self.joint_state, pull_x, block_y, grasp_height, quat[0], quat[1], quat[2], quat[3])
-        self.job_queue.append([post_grasp_ik, 0.01, 1.0])
+        self.job_queue.append([post_grasp_ik, 0.1, 1.0])
 
         #Go back to high Z
         self.job_queue.append([pre_grasp_ik_tall, 1.0, 1.0])
