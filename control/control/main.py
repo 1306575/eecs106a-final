@@ -43,6 +43,11 @@ class Command_Node(Node):
     def __init__(self):
         super().__init__('command')
 
+        # Run-time parameters
+        self.declare_parameter('commands', ['goto', 'probe', 'push'])
+        self.declare_parameter('level', 6)
+        self.declare_parameter('index', 2)
+
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
 
@@ -229,9 +234,13 @@ def main(args=None):
 
     # print("All commands completed!")
 
+    commands = list(node.get_parameter('commands').value)
+    level = node.get_parameter('level').value
+    index = node.get_parameter('index').value
+    node.get_logger().info(f"Running {commands} on level {level}, index {index}")
     # stop the sequence at the first step that fails
-    for cmd in ["goto", "probe", "push"]:
-        if not node.send_command_and_wait(cmd, 6, 2):
+    for cmd in commands:
+        if not node.send_command_and_wait(cmd, level, index):
             print(f"Stopped: {cmd} failed")
             break
     else:

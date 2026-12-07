@@ -49,6 +49,19 @@ NO_FORCE_THRESHOLD = 115000
 class UR7e_Movement(Node):
     def __init__(self):
         super().__init__('cube_grasp')
+        self.declare_parameter('gripper_length', GRIPPER_LENGTH)
+        self.declare_parameter('push_distance', PUSH)
+        self.declare_parameter('force_threshold', FORCE_THRESHOLD)
+        self.declare_parameter('no_force_threshold', NO_FORCE_THRESHOLD)
+
+        self.gripper_length = self.get_parameter('gripper_length').value
+        self.push_distance = self.get_parameter('push_distance').value
+        self.force_threshold = self.get_parameter('force_threshold').value
+        self.no_force_threshold = self.get_parameter('no_force_threshold').value
+        self.get_logger().info(
+            f"gripper_length={self.gripper_length}, push_distance={self.push_distance}, "
+            f"force_threshold={self.force_threshold}, no_force_threshold={self.no_force_threshold}"
+        )
 
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
@@ -126,11 +139,11 @@ class UR7e_Movement(Node):
             return
 
         # Record whether we encountered resistance
-        if msg.data > NO_FORCE_THRESHOLD:
+        if msg.data > self.no_force_threshold:
             self.probe_force_seen = True
 
         # Cancel immediately if force is too high
-        if msg.data > FORCE_THRESHOLD:
+        if msg.data > self.force_threshold:
             if not self.probe_overforce:
                 self.get_logger().warn(
                     f"Force threshold exceeded: {msg.data}. Cancelling probe!"
@@ -154,10 +167,6 @@ class UR7e_Movement(Node):
             self.get_logger().info('Recorded the start pose')
 
     def command_callback(self, request, response):
-        self.probe_active = False
-        self.probe_overforce = False
-        self.probe_returning_home = False
-        self.active_goal_handle = None
         if not self.command_done:
             self.get_logger().warn(f"Busy, rejecting '{request.command}'")
             response.done = False
@@ -213,7 +222,7 @@ class UR7e_Movement(Node):
         self.job_queue.append([pre_grasp_ik_tall, 1.0, 1.0])
 
         #Move to grasp height
-        grasp_height = block_z + GRIPPER_LENGTH
+        grasp_height = block_z + self.gripper_length
         grasp_ik = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, grasp_height)
         self.job_queue.append([grasp_ik, 1.0, 1.0])
 
@@ -225,7 +234,7 @@ class UR7e_Movement(Node):
         y = desired_pose.transform.translation.y
         z = desired_pose.transform.translation.z
 
-        ik = self.ik_planner.compute_ik(self.joint_state, x, y, z + 0.05 + GRIPPER_LENGTH)
+        ik = self.ik_planner.compute_ik(self.joint_state, x, y, z + 0.05 + self.gripper_length)
 
         self.job_queue.append([ik, 1.0, 1.0])
 
@@ -240,7 +249,7 @@ class UR7e_Movement(Node):
         current_z = current_pose.transform.translation.z
 
         #push
-        push_ik = self.ik_planner.compute_ik(self.joint_state, current_x + PUSH, current_y, current_z)
+        push_ik = self.ik_planner.compute_ik(self.joint_state, current_x + self.push_distance, current_y, current_z)
         self.job_queue.append([push_ik, 0.05, 1.0])
 
         #pull_out
@@ -467,12 +476,12 @@ class UR7e_Movement(Node):
         self.job_queue.append([pre_grasp_ik_tall_rotate, 1.0, 1.0])
 
         #Move to the block X and block Y, and a Z that is PRE_GRASP_CLEARANCE above Z
-        true_z = GRIPPER_LENGTH + PRE_GRASP_CLEARANCE + block_z
+        true_z = self.gripper_length + PRE_GRASP_CLEARANCE + block_z
         pre_grasp_ik = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, true_z, quat[0], quat[1], quat[2], quat[3])
         self.job_queue.append([pre_grasp_ik, 1.0, 1.0])
 
         #Move to grasp height
-        grasp_height = block_z + GRIPPER_LENGTH
+        grasp_height = block_z + self.gripper_length
         grasp_ik = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, grasp_height, quat[0], quat[1], quat[2], quat[3])
         self.job_queue.append([grasp_ik, 1.0, 1.0])
 
