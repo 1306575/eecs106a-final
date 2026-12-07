@@ -154,6 +154,10 @@ class UR7e_Movement(Node):
             self.get_logger().info('Recorded the start pose')
 
     def command_callback(self, request, response):
+        self.probe_active = False
+        self.probe_overforce = False
+        self.probe_returning_home = False
+        self.active_goal_handle = None
         if not self.command_done:
             self.get_logger().warn(f"Busy, rejecting '{request.command}'")
             response.done = False
@@ -164,6 +168,7 @@ class UR7e_Movement(Node):
         current_command = request.command
         self.status_msg = f"Executing {current_command}"
         self.job_queue.clear()
+        self._reset_probe_state()
         try:
             if current_command == "pull":
                 self.pull_callback(request.block_level, request.block_index)
@@ -685,9 +690,16 @@ class UR7e_Movement(Node):
         self.command_done = True
         self.status_msg = message
 
+    def _reset_probe_state(self):
+        self.probe_active = False
+        self.probe_overforce = False
+        self.probe_returning_home = False
+        self.active_goal_handle = None
+
     def _abort(self, reason):
         self.get_logger().error(f"Aborting command: {reason}")
         self.job_queue.clear()
+        self._reset_probe_state()
         self.command_done = True
         self.status_msg = f"Failed: {reason}"
 

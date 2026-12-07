@@ -36,6 +36,8 @@ PULL_AMT = 0.1
 
 FORCE_THRESHOLD = 200000  # Placeholder: calibrate experimentally
 
+GOOD_BLOCK_MSG = "Good block found!"
+
 
 class Command_Node(Node):
     def __init__(self):
@@ -55,6 +57,7 @@ class Command_Node(Node):
         self.request = Command.Request()
 
         self.measured_force = None
+        self.last_status_msg = ""
 
         self.force_sub = self.create_subscription(
             Float32,
@@ -110,10 +113,22 @@ class Command_Node(Node):
                 self.get_logger().error("Failed to get movement status")
                 return False
 
+            # if status_response.success:
+            #     self.last_status_msg = status_response.message
+            #     # self.get_logger().info(f"{command_type} completed!")
+            #     if status_response.message.startswith("Failed"):
+            #         self.get_logger().error(f"{command_type} {status_response.message}")
+            #         return False
+            #     self.get_logger().info(f"{command_type} completed!")
+            #     return True
+
             if status_response.success:
-                # self.get_logger().info(f"{command_type} completed!")
+                self.last_status_msg = status_response.message
                 if status_response.message.startswith("Failed"):
                     self.get_logger().error(f"{command_type} {status_response.message}")
+                    return False
+                if command_type == "probe" and status_response.message != GOOD_BLOCK_MSG:
+                    self.get_logger().warn(f"probe: {status_response.message}")
                     return False
                 self.get_logger().info(f"{command_type} completed!")
                 return True
