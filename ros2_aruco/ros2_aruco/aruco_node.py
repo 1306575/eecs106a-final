@@ -233,6 +233,12 @@ class ArucoNode(rclpy.node.Node):
             boardtag_markers = []
             final_marker_ids = []
             for i, marker_id in enumerate(marker_ids):
+                if marker_id[0] not in self.marker_size_map:
+                    self.get_logger().warn(
+                        f"Unknown ArUco marker ID {marker_id[0]}, skipping."
+                    )
+                    continue
+
                 marker_size = self.marker_size_map[marker_id[0]]
                 if marker_size == 0.10:
                     boardtag_corners.append(corners[i])

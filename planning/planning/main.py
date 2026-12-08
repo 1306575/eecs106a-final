@@ -302,14 +302,14 @@ class UR7e_Movement(Node):
         if block_level % 2 == 0:
             #push
             push_ik = self.ik_planner.compute_ik(self.joint_state, current_x + self.push_distance, current_y, current_z)
-            self.job_queue.append([push_ik, 0.1, 1.0])
+            self.job_queue.append([push_ik, 0.2, 1.0])
 
             if block_index == 1:
                 push_ik_2 = self.ik_planner.compute_ik(self.joint_state, current_x + self.push_distance, current_y - BLOCK_WIDTH, current_z)
-                self.job_queue.append([push_ik_2, 0.1, 1.0])
+                self.job_queue.append([push_ik_2, 0.2, 1.0])
             elif block_index == 3:
                 push_ik_2 = self.ik_planner.compute_ik(self.joint_state, current_x + self.push_distance, current_y + BLOCK_WIDTH, current_z)
-                self.job_queue.append([push_ik_2, 0.1, 1.0])
+                self.job_queue.append([push_ik_2, 0.2, 1.0])
 
             #pull_out
             return_ik = self.ik_planner.compute_ik(self.joint_state, current_x, current_y, current_z)
@@ -317,14 +317,14 @@ class UR7e_Movement(Node):
         else:
             #push
             push_ik = self.ik_planner.compute_ik(self.joint_state, current_x, current_y + self.push_distance, current_z, self.quat[0], self.quat[1], self.quat[2], self.quat[3])
-            self.job_queue.append([push_ik, 0.1, 1.0])
+            self.job_queue.append([push_ik, 0.2, 1.0])
 
             if block_index == 1:
-                push_ik_2 = self.ik_planner.compute_ik(self.joint_state, current_x - BLOCK_WIDTH, current_y + self.push_distance, current_z)
-                self.job_queue.append([push_ik_2, 0.1, 1.0])
+                push_ik_2 = self.ik_planner.compute_ik(self.joint_state, current_x - BLOCK_WIDTH, current_y + self.push_distance, current_z, self.quat[0], self.quat[1], self.quat[2], self.quat[3])
+                self.job_queue.append([push_ik_2, 0.2, 1.0])
             elif block_index == 3:
-                push_ik_2 = self.ik_planner.compute_ik(self.joint_state, current_x + BLOCK_WIDTH, current_y + self.push_distance, current_z)
-                self.job_queue.append([push_ik_2, 0.1, 1.0])
+                push_ik_2 = self.ik_planner.compute_ik(self.joint_state, current_x + BLOCK_WIDTH, current_y + self.push_distance, current_z, self.quat[0], self.quat[1], self.quat[2], self.quat[3])
+                self.job_queue.append([push_ik_2, 0.2, 1.0])
 
             #pull_out
             return_ik = self.ik_planner.compute_ik(self.joint_state, current_x, current_y, current_z, self.quat[0], self.quat[1], self.quat[2], self.quat[3])
@@ -380,7 +380,7 @@ class UR7e_Movement(Node):
 
         self.get_logger().info("Starting 50 mm probe...")
 
-        self.job_queue.append([ik, 0.05, 1.0])
+        self.job_queue.append([ik, 0.1, 1.0])
         self.execute_jobs()
 
     def return_home_after_probe(self, valid, message):

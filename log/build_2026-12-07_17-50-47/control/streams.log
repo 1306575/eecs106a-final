@@ -1,0 +1,21 @@
+[1.181s] Invoking command in '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/control': AMENT_PREFIX_PATH=/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs LD_LIBRARY_PATH=/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/control/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/control/lib/python3.10/site-packages:/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../build/control build --build-base /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/control/build install --record /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/control/install.log --install-scripts $base/lib/control --single-version-externally-managed install_data
+[1.408s] running egg_info
+[1.409s] writing ../build/control/control.egg-info/PKG-INFO
+[1.412s] writing dependency_links to ../build/control/control.egg-info/dependency_links.txt
+[1.414s] writing entry points to ../build/control/control.egg-info/entry_points.txt
+[1.416s] writing requirements to ../build/control/control.egg-info/requires.txt
+[1.419s] writing top-level names to ../build/control/control.egg-info/top_level.txt
+[1.425s] reading manifest file '../build/control/control.egg-info/SOURCES.txt'
+[1.427s] writing manifest file '../build/control/control.egg-info/SOURCES.txt'
+[1.429s] running build
+[1.429s] running build_py
+[1.432s] running install
+[1.432s] running install_lib
+[1.435s] running install_data
+[1.437s] running install_egg_info
+[1.439s] removing '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/control/lib/python3.10/site-packages/control-0.0.0-py3.10.egg-info' (and everything under it)
+[1.447s] Copying ../build/control/control.egg-info to /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/control/lib/python3.10/site-packages/control-0.0.0-py3.10.egg-info
+[1.490s] running install_scripts
+[1.522s] Installing main script to /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/control/lib/control
+[1.527s] writing list of installed files to '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/control/install.log'
+[1.543s] Invoked command in '/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/control' returned '0': AMENT_PREFIX_PATH=/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs LD_LIBRARY_PATH=/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/control/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/control/lib/python3.10/site-packages:/home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/install/command_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../build/control build --build-base /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/control/build install --record /home/cc/ee106a/fa26/class/ee106a-abl/eecs106a-final/build/control/install.log --install-scripts $base/lib/control --single-version-externally-managed install_data
