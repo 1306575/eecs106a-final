@@ -45,7 +45,7 @@ class Command_Node(Node):
 
         # Run-time parameters
         self.declare_parameter('commands', ['goto', 'probe', 'push'])
-        self.declare_parameter('level', 6)
+        self.declare_parameter('level', 5)
         self.declare_parameter('index', 2)
 
         self.tf_buffer = Buffer()
@@ -212,27 +212,20 @@ def main(args=None):
     rclpy.init(args=args)
     node = Command_Node()
 
-    # node.send_command_and_wait("goto", 3, 3)
 
-    # node.send_command_and_wait("push", 3, 3)
-
-    # node.send_command_and_wait("home", 3, 3)
-
-    # print("All commands completed!")
-
-    # commands = list(node.get_parameter('commands').value)
-    # level = node.get_parameter('level').value
-    # index = node.get_parameter('index').value
-    # node.get_logger().info(f"Running {commands} on level {level}, index {index}")
-    # # stop the sequence at the first step that fails
-    # for cmd in commands:
-    #     if not node.send_command_and_wait(cmd, level, index):
-    #         print(f"Stopped: {cmd} failed")
-    #         break
-    # else:
-    #     print("All commands completed!")
+    commands = list(node.get_parameter('commands').value)
+    level = node.get_parameter('level').value
+    index = node.get_parameter('index').value
+    node.get_logger().info(f"Running {commands} on level {level}, index {index}")
+    # stop the sequence at the first step that fails
+    for cmd in commands:
+        if not node.send_command_and_wait(cmd, level, index):
+            print(f"Stopped: {cmd} failed")
+            break
+    else:
+        print("All commands completed!")
     
-    node.run_autonomous()
+    # node.run_autonomous()
     
     node.destroy_node()
     rclpy.shutdown()

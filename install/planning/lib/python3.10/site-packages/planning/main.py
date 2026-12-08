@@ -29,7 +29,7 @@ TAPE_SETTLE_SEC = 1.0  # wait this long after getting back to the start pose bef
 
 # How far below wrist_3_link the fingertips are. Measure this on your gripper!
 # The IK targets are for wrist_3_link, so add this to where you want the fingertips to be.
-GRIPPER_LENGTH = 0.185 - 0.02
+GRIPPER_LENGTH = 0.185 + 0.01 
 
 Y_OFFSET = 0.0
 PRE_GRASP_CLEARANCE = 0.1  # how far above the cube the fingertips start
@@ -43,7 +43,7 @@ PULL_AMT = 0.1
 PUSHER_LENGTH = 0.16375
 PUSH = BLOCK_LENGTH + 0.025
 
-FORCE_THRESHOLD = 200000
+FORCE_THRESHOLD = 170000
 NO_FORCE_THRESHOLD = 115000
 
 class UR7e_Movement(Node):
@@ -109,6 +109,11 @@ class UR7e_Movement(Node):
         # self.probe_step = 0
         # self.probe_tries = 0
         # self.probe_start_x = None
+
+        rot_matrix = np.array([[0, -1, 0],
+                                [-1 ,0, 0],
+                                [0, 0, -1]])
+        self.quat = R.from_matrix(rot_matrix).as_quat()
 
         self.probe_start_joints = None
         self.probe_returning_home = False
@@ -182,9 +187,9 @@ class UR7e_Movement(Node):
             if current_command == "pull":
                 self.pull_callback(request.block_level, request.block_index)
             elif current_command == "push":
-                self.push_callback()
+                self.push_callback(request.block_level, request.block_index)
             elif current_command == "probe":
-                self.probe_callback()
+                self.probe_callback(request.block_level, request.block_index)
             elif current_command == "goto":
                 self.go_to_callback(request.block_level, request.block_index)
             elif current_command == "home":
@@ -205,26 +210,48 @@ class UR7e_Movement(Node):
             tower_pose = self.tf_buffer.lookup_transform("base_link", "jenga", Time(), timeout=Duration(seconds=0.5))
             self.tower_pos = tower_pose.transform.translation
             self.tower_rot = tower_pose.transform.rotation
-
+    
         self.block_level = block_level
         self.block_index = block_index
+
+            
         # /cube_pose is the middle of the cube, and /cube_height is how tall it is
         x, y, z = self.tower_pos.x, self.tower_pos.y, self.tower_pos.z
-        block_x = x - PUSHER_LENGTH - (BLOCK_LENGTH/2) - 0.02
-        block_y = (y - 1.5 * BLOCK_WIDTH) + (self.block_index - 0.5) * BLOCK_WIDTH + Y_OFFSET
-        block_z = z + (self.block_level - 0.5) * BLOCK_HEIGHT
-        self.get_logger().info(f'Tower at ({x:.3f}, {y:.3f}, {z:.3f})')
 
-        #Move to X, Y, but remain high Z
-        wrist_3_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
-        current_z = wrist_3_pose.transform.translation.z
-        pre_grasp_ik_tall = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, current_z)
-        self.job_queue.append([pre_grasp_ik_tall, 1.0, 1.0])
+        if block_level % 2 == 0:
+            block_x = x - PUSHER_LENGTH - (BLOCK_LENGTH/2) - 0.02
+            block_y = (y - 1.5 * BLOCK_WIDTH) + (self.block_index - 0.5) * BLOCK_WIDTH + Y_OFFSET
+            block_z = -0.208 + (self.block_level - 0.5) * BLOCK_HEIGHT
+            self.get_logger().info(f'Tower at ({x:.3f}, {y:.3f}, {z:.3f})')
 
-        #Move to grasp height
-        grasp_height = block_z + self.gripper_length
-        grasp_ik = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, grasp_height)
-        self.job_queue.append([grasp_ik, 1.0, 1.0])
+            #Move to X, Y, but remain high Z
+            wrist_3_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
+            current_z = wrist_3_pose.transform.translation.z
+            pre_grasp_ik_tall = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, current_z)
+            self.job_queue.append([pre_grasp_ik_tall, 1.0, 1.0])
+
+            #Move to grasp height
+            grasp_height = block_z + self.gripper_length
+            grasp_ik = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, grasp_height)
+            self.job_queue.append([grasp_ik, 1.0, 1.0])
+        else:
+            block_x = (x - 1.5 * BLOCK_WIDTH) + (self.block_index - 0.5) * BLOCK_WIDTH
+            block_y = y - PUSHER_LENGTH - (BLOCK_LENGTH/2) - 0.02
+            block_z = -0.208 + (self.block_level - 0.5) * BLOCK_HEIGHT
+
+            wrist_3_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
+            current_z = wrist_3_pose.transform.translation.z
+            pre_grasp_ik_tall = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, current_z)
+            self.job_queue.append([pre_grasp_ik_tall, 1.0, 1.0])
+
+            #Rotate the grasper so that it can grab the block
+            pre_grasp_ik_tall_rotate =  self.ik_planner.compute_ik(self.joint_state, block_x, block_y, current_z, self.quat[0], self.quat[1], self.quat[2], self.quat[3])
+            self.job_queue.append([pre_grasp_ik_tall_rotate, 1.0, 1.0])
+
+            #Move to grasp height
+            grasp_height = block_z + self.gripper_length
+            grasp_ik = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, grasp_height, self.quat[0], self.quat[1], self.quat[2], self.quat[3])
+            self.job_queue.append([grasp_ik, 1.0, 1.0])
 
         self.execute_jobs()
 
@@ -240,7 +267,7 @@ class UR7e_Movement(Node):
 
         self.execute_jobs()
 
-    def push_callback(self):
+    def push_callback(self, block_level, block_index):
         #push all the way in, and then pull back to home
         
         current_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
@@ -248,17 +275,26 @@ class UR7e_Movement(Node):
         current_y = current_pose.transform.translation.y
         current_z = current_pose.transform.translation.z
 
-        #push
-        push_ik = self.ik_planner.compute_ik(self.joint_state, current_x + self.push_distance, current_y, current_z)
-        self.job_queue.append([push_ik, 0.1, 1.0])
+        if block_level % 2 == 0:
+            #push
+            push_ik = self.ik_planner.compute_ik(self.joint_state, current_x + self.push_distance, current_y, current_z)
+            self.job_queue.append([push_ik, 0.1, 1.0])
 
-        #pull_out
-        return_ik = self.ik_planner.compute_ik(self.joint_state, current_x, current_y, current_z)
-        self.job_queue.append([return_ik, 1.0, 1.0])
+            #pull_out
+            return_ik = self.ik_planner.compute_ik(self.joint_state, current_x, current_y, current_z)
+            self.job_queue.append([return_ik, 1.0, 1.0])
+        else:
+            #push
+            push_ik = self.ik_planner.compute_ik(self.joint_state, current_x, current_y + self.push_distance, current_z, self.quat[0], self.quat[1], self.quat[2], self.quat[3])
+            self.job_queue.append([push_ik, 0.1, 1.0])
+
+            #pull_out
+            return_ik = self.ik_planner.compute_ik(self.joint_state, current_x, current_y, current_z, self.quat[0], self.quat[1], self.quat[2], self.quat[3])
+            self.job_queue.append([return_ik, 1.0, 1.0])
 
         self.execute_jobs()
 
-    def probe_callback(self):
+    def probe_callback(self, block_level, block_index):
         self.probe_start_joints = copy.deepcopy(self.joint_state)
 
 
@@ -282,13 +318,22 @@ class UR7e_Movement(Node):
 
         # Plan a continuous 50 mm push
         target_x = current_x + 0.050
+        target_y = current_y + 0.050
 
-        ik = self.ik_planner.compute_ik(
-            self.joint_state,
-            target_x,
-            current_y,
-            current_z
-        )
+        if block_level % 2 == 0:
+            ik = self.ik_planner.compute_ik(
+                self.joint_state,
+                target_x,
+                current_y,
+                current_z
+            )
+        else:
+            ik = self.ik_planner.compute_ik(
+                self.joint_state,
+                current_x,
+                target_y,
+                current_z, self.quat[0], self.quat[1], self.quat[2], self.quat[3]
+            )
 
         if ik is None:
             self.probe_active = False
