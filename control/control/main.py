@@ -196,7 +196,7 @@ class Command_Node(Node):
                 self.send_command_and_wait("push", level, index)
 
                 # Return home
-                #self.execute_and_wait("home", 0, 0)
+                self.execute_and_wait("home", level, index)
 
                 self.get_logger().info(
                     "Successfully pushed a block. Finished!"
@@ -204,7 +204,7 @@ class Command_Node(Node):
                 return
 
         self.get_logger().warn("No suitable blocks found.")
-        #self.execute_and_wait("home", 0, 0)
+        self.execute_and_wait("home", level, index)
 
 
 def main(args=None):

@@ -123,6 +123,8 @@ class UR7e_Movement(Node):
         self.probe_overforce = False
         self.probe_force_seen = False
         self.active_goal_handle = None
+
+        self.home_pose = None
         
         self.joint_state = None
         self.start_joints = None  # where you free drove the robot to, recorded on startup
@@ -170,6 +172,9 @@ class UR7e_Movement(Node):
         if self.start_joints is None:
             self.start_joints = copy.deepcopy(msg)
             self.get_logger().info('Recorded the start pose')
+
+        if self.home_pose is None:
+            self.home_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
 
     def command_callback(self, request, response):
         if not self.command_done:
@@ -241,12 +246,8 @@ class UR7e_Movement(Node):
 
             wrist_3_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
             current_z = wrist_3_pose.transform.translation.z
-            pre_grasp_ik_tall = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, current_z)
+            pre_grasp_ik_tall = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, current_z, self.quat[0], self.quat[1], self.quat[2], self.quat[3])
             self.job_queue.append([pre_grasp_ik_tall, 1.0, 1.0])
-
-            #Rotate the grasper so that it can grab the block
-            pre_grasp_ik_tall_rotate =  self.ik_planner.compute_ik(self.joint_state, block_x, block_y, current_z, self.quat[0], self.quat[1], self.quat[2], self.quat[3])
-            self.job_queue.append([pre_grasp_ik_tall_rotate, 1.0, 1.0])
 
             #Move to grasp height
             grasp_height = block_z + self.gripper_length
@@ -478,6 +479,15 @@ class UR7e_Movement(Node):
 
     def home_callback(self):
         #moves back to the observation/home pose
+        
+        current_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
+        current_x = current_pose.transform.translation.x
+        current_y = current_pose.transform.translation.y
+        current_z = current_pose.transform.translation.z
+
+        high_ik = self.ik_planner.compute_ik(self.joint_state, current_x, current_y, self.home_pose.transform.translation.z)
+        self.job_queue.append([high_ik, 1.0, 1.0])
+
         self.job_queue.append([self.start_joints, 1.0, 1.0])
 
         self.execute_jobs()    
