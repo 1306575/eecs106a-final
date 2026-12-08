@@ -41,7 +41,7 @@ BLOCK_LENGTH = 0.119
 PULL_FROM = 0.11
 PULL_AMT = 0.1
 PUSHER_LENGTH = 0.16375
-PUSH = BLOCK_LENGTH + 0.025
+PUSH = BLOCK_LENGTH + 0.020
 
 FORCE_THRESHOLD = 170000
 NO_FORCE_THRESHOLD = 115000
@@ -114,6 +114,10 @@ class UR7e_Movement(Node):
                                 [-1 ,0, 0],
                                 [0, 0, -1]])
         self.quat = R.from_matrix(rot_matrix).as_quat()
+        print(self.quat)
+
+        
+
 
         self.probe_start_joints = None
         self.probe_returning_home = False
@@ -176,6 +180,10 @@ class UR7e_Movement(Node):
         if self.home_pose is None:
             self.home_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
 
+            wrist_3_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
+                    
+            print(wrist_3_pose.transform.rotation)
+
     def command_callback(self, request, response):
         if not self.command_done:
             self.get_logger().warn(f"Busy, rejecting '{request.command}'")
@@ -219,7 +227,13 @@ class UR7e_Movement(Node):
         self.block_level = block_level
         self.block_index = block_index
 
-            
+        wrist_3_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
+        current_x = wrist_3_pose.transform.translation.x
+        current_y = wrist_3_pose.transform.translation.y
+        current_z = wrist_3_pose.transform.translation.z
+
+        current_rot = wrist_3_pose.transform.rotation.x
+
         # /cube_pose is the middle of the cube, and /cube_height is how tall it is
         x, y, z = self.tower_pos.x, self.tower_pos.y, self.tower_pos.z
 
@@ -229,9 +243,13 @@ class UR7e_Movement(Node):
             block_z = -0.208 + (self.block_level - 0.5) * BLOCK_HEIGHT
             self.get_logger().info(f'Tower at ({x:.3f}, {y:.3f}, {z:.3f})')
 
+            if current_rot > 0.5:
+                go_up = self.ik_planner.compute_ik(self.joint_state, current_x, current_y, self.home_pose.transform.translation.z, self.quat[0], self.quat[1], self.quat[2], self.quat[3])
+                self.job_queue.append([go_up, 1.0, 1.0])
+                rotate = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, self.home_pose.transform.translation.z)
+                self.job_queue.append([rotate, 1.0, 1.0])
+            
             #Move to X, Y, but remain high Z
-            wrist_3_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
-            current_z = wrist_3_pose.transform.translation.z
             pre_grasp_ik_tall = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, current_z)
             self.job_queue.append([pre_grasp_ik_tall, 1.0, 1.0])
 
@@ -244,8 +262,13 @@ class UR7e_Movement(Node):
             block_y = y - PUSHER_LENGTH - (BLOCK_LENGTH/2) - 0.02
             block_z = -0.208 + (self.block_level - 0.5) * BLOCK_HEIGHT
 
-            wrist_3_pose = self.tf_buffer.lookup_transform("base_link", "wrist_3_link", Time(), timeout=Duration(seconds=0.5))
-            current_z = wrist_3_pose.transform.translation.z
+
+            if current_rot < 0.5:
+                go_up = self.ik_planner.compute_ik(self.joint_state, current_x, current_y, self.home_pose.transform.translation.z)
+                self.job_queue.append([go_up, 1.0, 1.0])
+                rotate = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, self.home_pose.transform.translation.z, self.quat[0], self.quat[1], self.quat[2], self.quat[3])
+                self.job_queue.append([rotate, 1.0, 1.0])
+
             pre_grasp_ik_tall = self.ik_planner.compute_ik(self.joint_state, block_x, block_y, current_z, self.quat[0], self.quat[1], self.quat[2], self.quat[3])
             self.job_queue.append([pre_grasp_ik_tall, 1.0, 1.0])
 
@@ -281,6 +304,13 @@ class UR7e_Movement(Node):
             push_ik = self.ik_planner.compute_ik(self.joint_state, current_x + self.push_distance, current_y, current_z)
             self.job_queue.append([push_ik, 0.1, 1.0])
 
+            if block_index == 1:
+                push_ik_2 = self.ik_planner.compute_ik(self.joint_state, current_x + self.push_distance, current_y - BLOCK_WIDTH, current_z)
+                self.job_queue.append([push_ik_2, 0.1, 1.0])
+            elif block_index == 3:
+                push_ik_2 = self.ik_planner.compute_ik(self.joint_state, current_x + self.push_distance, current_y + BLOCK_WIDTH, current_z)
+                self.job_queue.append([push_ik_2, 0.1, 1.0])
+
             #pull_out
             return_ik = self.ik_planner.compute_ik(self.joint_state, current_x, current_y, current_z)
             self.job_queue.append([return_ik, 1.0, 1.0])
@@ -288,6 +318,13 @@ class UR7e_Movement(Node):
             #push
             push_ik = self.ik_planner.compute_ik(self.joint_state, current_x, current_y + self.push_distance, current_z, self.quat[0], self.quat[1], self.quat[2], self.quat[3])
             self.job_queue.append([push_ik, 0.1, 1.0])
+
+            if block_index == 1:
+                push_ik_2 = self.ik_planner.compute_ik(self.joint_state, current_x - BLOCK_WIDTH, current_y + self.push_distance, current_z)
+                self.job_queue.append([push_ik_2, 0.1, 1.0])
+            elif block_index == 3:
+                push_ik_2 = self.ik_planner.compute_ik(self.joint_state, current_x + BLOCK_WIDTH, current_y + self.push_distance, current_z)
+                self.job_queue.append([push_ik_2, 0.1, 1.0])
 
             #pull_out
             return_ik = self.ik_planner.compute_ik(self.joint_state, current_x, current_y, current_z, self.quat[0], self.quat[1], self.quat[2], self.quat[3])
@@ -318,8 +355,8 @@ class UR7e_Movement(Node):
         self.active_goal_handle = None
 
         # Plan a continuous 50 mm push
-        target_x = current_x + 0.050
-        target_y = current_y + 0.050
+        target_x = current_x + 0.030
+        target_y = current_y + 0.030
 
         if block_level % 2 == 0:
             ik = self.ik_planner.compute_ik(
@@ -341,9 +378,9 @@ class UR7e_Movement(Node):
             self._abort("Probe IK failed")
             return
 
-        self.get_logger().info("Starting 20 mm probe...")
+        self.get_logger().info("Starting 50 mm probe...")
 
-        self.job_queue.append([ik, 0.1, 1.0])
+        self.job_queue.append([ik, 0.05, 1.0])
         self.execute_jobs()
 
     def return_home_after_probe(self, valid, message):
