@@ -10,7 +10,7 @@ import time
 from websockets.sync.client import connect
 from websockets.exceptions import WebSocketException
 
-URL = "wss://irrigation-detector-trunk-surveillance.trycloudflare.com"
+URL = "wss://reflected-provider-handy-delete.trycloudflare.com"
 
 
 class SerialReader(Node):
